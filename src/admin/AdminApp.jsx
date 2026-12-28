@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import AboutEditor from './AboutEditor'
 import ConfirmDialog from './ConfirmDialog'
 import { AdminContexto } from './contexto'
 import HomeEditor from './HomeEditor'
 import Login from './Login'
+import MenuEditor from './MenuEditor'
+import PortfolioEditor from './PortfolioEditor'
 import ProdutoForm from './ProdutoForm'
 import ProdutoLista from './ProdutoLista'
+import ResumeEditor from './ResumeEditor'
 import Sidebar from './Sidebar'
 import { useAuth } from './useAuth'
 
@@ -73,7 +77,11 @@ export default function AdminApp() {
         />
 
         <div className="lg:pl-64">
+          {aba === 'menu' && <MenuEditor />}
           {aba === 'home' && <HomeEditor />}
+          {aba === 'about' && <AboutEditor />}
+          {aba === 'resume' && <ResumeEditor />}
+          {aba === 'portfolio' && <PortfolioEditor onIrProdutos={() => navegar(() => irPara('produtos'))} />}
           {aba === 'produtos' && produtoAberto === undefined && (
             <ProdutoLista onNovo={() => setProdutoAberto(null)} onEditar={(id) => setProdutoAberto(id)} />
           )}

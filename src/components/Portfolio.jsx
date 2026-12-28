@@ -1,101 +1,105 @@
-export default function Portfolio() {
-  const projects = [
-    {
-      name: "Portfolio Landing",
-      desc: "Meu portfólio pessoal e landing page profissional.",
-      tech: "React / Tailwind CSS",
-      url: "https://github.com/RAIONORIO/Portfolio_landing"
-    },
-    {
-      name: "iNVOICE",
-      desc: "Sistema para edição e aprovação de orçamentos.",
-      tech: "TypeScript",
-      url: "https://github.com/RAIONORIO/iNVOICE"
-    },
-    {
-      name: "Hirui Livro Projeto",
-      desc: "Projeto editorial editável do livro Hirui Naki Chisuji.",
-      tech: "HTML / Python",
-      url: "https://github.com/RAIONORIO/hirui-livro-projeto"
-    },
-    {
-      name: "Rai Code",
-      desc: "App desktop para auxiliar diretamente na pasta do código.",
-      tech: "Tauri / React / Rust",
-      url: "https://github.com/RAIONORIO/rai-code"
-    },
-    {
-      name: "Hirui Frontend",
-      desc: "Frontend do site oficial de Hirui Naki Chisuji.",
-      tech: "HTML / CSS / JavaScript",
-      url: "https://github.com/RAIONORIO/hirui-naki-chisuji-frontend"
-    },
-    {
-      name: "Hirui Backend",
-      desc: "Backend do site oficial de Hirui Naki Chisuji.",
-      tech: "Python / FastAPI",
-      url: "https://github.com/RAIONORIO/hirui-naki-chisuji-backend"
-    },
-    {
-      name: "Jarvis Assistente Pessoal",
-      desc: "Assistente pessoal desktop e Android com interface minimalista.",
-      tech: "Tauri / React / Kotlin",
-      url: "https://github.com/RAIONORIO/jarvis-assistente-pessoal"
-    },
-    {
-      name: "Lacerda Academy",
-      desc: "Plataforma EAD para Direito Imobiliário e Notarial.",
-      tech: "React / TypeScript",
-      url: "https://github.com/RAIONORIO/lacerda-academy-2"
-    },
-    {
-      name: "Yggdra System",
-      desc: "Sistema de configuração de soluções digitais.",
-      tech: "JavaScript / Frontend",
-      url: "https://github.com/RAIONORIO/yggdra-system-frontend"
-    }
-  ]
+import { urlArquivo } from '../api/client'
 
+function ConteudoCard({ card, textoLink }) {
   return (
-    <section className="min-h-screen bg-black text-white pt-28 px-4">
+    <div className="portfolio-card-inner h-full flex flex-col justify-between">
+      <div>
+        <h2 className="title text-lg font-semibold">
+          {card.nome}
+        </h2>
+
+        {card.descricao && (
+          <p className="text-gray-400 text-sm mt-3 leading-relaxed">
+            {card.descricao}
+          </p>
+        )}
+      </div>
+
+      <div className="mt-6">
+        {card.tecnologia && (
+          <span className="text-xs text-blue-400 block">
+            {card.tecnologia}
+          </span>
+        )}
+
+        {card.url && (
+          <span className="text-xs text-gray-500 mt-3 block">
+            {textoLink}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default function Portfolio({ portfolio, produtos = [], onAbrirProduto }) {
+  return (
+    <section className="min-h-screen bg-black text-white pt-28 pb-20 px-4">
       <div className="max-w-6xl mx-auto">
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-12 text-center md:text-left">
-          Portfolio
+          {portfolio.titulo}
         </h1>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <a
-              key={index}
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="portfolio-card h-full block cursor-pointer transition-transform duration-300 hover:-translate-y-2"
-            >
-              <div className="portfolio-card-inner h-full flex flex-col justify-between">
-                <div>
-                  <h2 className="title text-lg font-semibold">
-                    {project.name}
-                  </h2>
-
-                  <p className="text-gray-400 text-sm mt-3 leading-relaxed">
-                    {project.desc}
-                  </p>
-                </div>
-
-                <div className="mt-6">
-                  <span className="text-xs text-blue-400 block">
-                    {project.tech}
-                  </span>
-
-                  <span className="text-xs text-gray-500 mt-3 block">
-                    Abrir repositório →
-                  </span>
-                </div>
+          {portfolio.cards.map((card, index) =>
+            card.url ? (
+              <a
+                key={card.id ?? index}
+                href={card.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="portfolio-card h-full block cursor-pointer transition-transform duration-300 hover:-translate-y-2"
+              >
+                <ConteudoCard card={card} textoLink={portfolio.textoLink} />
+              </a>
+            ) : (
+              <div key={card.id ?? index} className="portfolio-card h-full block">
+                <ConteudoCard card={card} textoLink={portfolio.textoLink} />
               </div>
-            </a>
-          ))}
+            ),
+          )}
         </div>
+
+        {produtos.length > 0 && (
+          <div className="mt-20">
+            <h2 className="text-2xl font-bold text-blue-400 mb-6">
+              {portfolio.tituloProdutos}
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+              {produtos.map((produto) => (
+                <button
+                  key={produto.id}
+                  type="button"
+                  onClick={() => onAbrirProduto(produto.slug)}
+                  className="portfolio-card h-full block text-left cursor-pointer transition-transform duration-300 hover:-translate-y-2"
+                >
+                  <div className="portfolio-card-inner h-full flex flex-col">
+                    <div className="aspect-video w-full overflow-hidden rounded-lg bg-[#111] mb-5">
+                      {produto.capaUrl ? (
+                        <img
+                          src={urlArquivo(produto.capaUrl)}
+                          alt={produto.titulo}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-700">
+                          <i className="fa-solid fa-cube text-3xl"></i>
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="title text-lg font-semibold">
+                      {produto.titulo}
+                    </h3>
+                    <span className="text-xs text-gray-500 mt-3 block">
+                      Ver produto →
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )

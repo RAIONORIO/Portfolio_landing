@@ -1,27 +1,32 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import About from './components/About'
-import Resume from './components/Resume'
-import Portfolio from './components/Portfolio'
+import SitePublico from './SitePublico'
 
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 
-function rotaAdmin() {
-  return window.location.hash.startsWith('#/admin')
+function lerRota() {
+  const hash = window.location.hash
+  if (hash.startsWith('#/admin')) return { tipo: 'admin' }
+  const produto = hash.match(/^#\/produtos\/([^/?#]+)/)
+  if (produto) {
+    try {
+      return { tipo: 'produto', slug: decodeURIComponent(produto[1]) }
+    } catch {
+      return { tipo: 'site' }
+    }
+  }
+  return { tipo: 'site' }
 }
 
 export default function App() {
-  const [page, setPage] = useState('home')
-  const [admin, setAdmin] = useState(rotaAdmin)
+  const [rota, setRota] = useState(lerRota)
 
   useEffect(() => {
-    const aoMudar = () => setAdmin(rotaAdmin())
+    const aoMudar = () => setRota(lerRota())
     window.addEventListener('hashchange', aoMudar)
     return () => window.removeEventListener('hashchange', aoMudar)
   }, [])
 
-  if (admin) {
+  if (rota.tipo === 'admin') {
     return (
       <Suspense fallback={<div className="min-h-screen bg-black" />}>
         <AdminApp />
@@ -29,14 +34,5 @@ export default function App() {
     )
   }
 
-  return (
-    <>
-      <Navbar setPage={setPage} />
-
-      {page === 'home' && <Hero setPage={setPage} />}
-      {page === 'about' && <About />}
-      {page === 'resume' && <Resume />}
-      {page === 'portfolio' && <Portfolio />}
-    </>
-  )
+  return <SitePublico produtoSlug={rota.tipo === 'produto' ? rota.slug : null} />
 }

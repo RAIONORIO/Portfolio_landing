@@ -1,258 +1,121 @@
-import { useEffect, useState } from 'react'
+import raiPadrao from '../assets/rai.png'
 import { api, urlArquivo } from '../api/client'
-import { ACCEPT, validarArquivo } from './arquivos'
-import BarraTopo from './BarraTopo'
-import { useAlteracoesPendentes } from './contexto'
+import CampoFoto from './CampoFoto'
+import EditorPagina from './EditorPagina'
 import PreviaHome from './PreviaHome'
-import { AreaTexto, Aviso, Botao, Campo, Esqueleto, Secao } from './ui'
+import { AreaTexto, Campo, Secao } from './ui'
+import { useFotoPendente } from './useFotoPendente'
+import { usePagina } from './usePagina'
 
-const VAZIO = { tituloEsquerdo: '', textoEsquerdo: '', tituloDireito: '', textoDireito: '', sobre: '' }
-
-function paraForm(dados) {
-  return Object.fromEntries(Object.keys(VAZIO).map((k) => [k, dados?.[k] ?? '']))
-}
-
-function iguais(a, b) {
-  return Object.keys(VAZIO).every((k) => a[k] === b[k])
-}
-
-function Carregando() {
-  return (
-    <div className="grid gap-8 px-4 py-8 sm:px-6 lg:px-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="space-y-6">
-        <Esqueleto className="h-48 rounded-2xl" />
-        <Esqueleto className="h-72 rounded-2xl" />
-        <Esqueleto className="h-56 rounded-2xl" />
-      </div>
-      <Esqueleto className="hidden h-[520px] rounded-2xl xl:block" />
-    </div>
-  )
+function paraForm(d) {
+  const h = d.home
+  return {
+    tituloEsquerdo: h.tituloEsquerdo ?? '',
+    textoEsquerdo: h.textoEsquerdo ?? '',
+    tituloDireito: h.tituloDireito ?? '',
+    textoDireito: h.textoDireito ?? '',
+  }
 }
 
 export default function HomeEditor() {
-  const [original, setOriginal] = useState(VAZIO)
-  const [form, setForm] = useState(VAZIO)
-  const [fotoUrl, setFotoUrl] = useState(null)
-  const [foto, setFoto] = useState(null)
-  const [carregando, setCarregando] = useState(true)
-  const [salvando, setSalvando] = useState(false)
-  const [salvo, setSalvo] = useState(false)
-  const [erro, setErro] = useState('')
-  const [erroFoto, setErroFoto] = useState('')
-  const [campos, setCampos] = useState({})
+  const pagina = usePagina(paraForm)
+  const foto = useFotoPendente()
 
-  const sujo = !iguais(form, original) || foto !== null
-  useAlteracoesPendentes(sujo)
+  const fotoSalva = urlArquivo(pagina.dados?.home?.fotoUrl)
+  const exibida = foto.foto?.previa || fotoSalva || raiPadrao
 
-  useEffect(() => {
-    let ativo = true
-    api('/api/admin/home')
-      .then((dados) => {
-        if (!ativo) return
-        const inicial = paraForm(dados)
-        setOriginal(inicial)
-        setForm(inicial)
-        setFotoUrl(dados.fotoUrl)
-        setSalvo(true)
-      })
-      .catch((e) => ativo && setErro(e.message))
-      .finally(() => ativo && setCarregando(false))
-    return () => {
-      ativo = false
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!foto) return
-    return () => URL.revokeObjectURL(foto.previa)
-  }, [foto])
-
-  function alterar(campo) {
-    return (e) => setForm((f) => ({ ...f, [campo]: e.target.value }))
-  }
-
-  function escolherFoto(e) {
-    const arquivo = e.target.files?.[0]
-    e.target.value = ''
-    setErroFoto('')
-    if (!arquivo) return
-    const problema = validarArquivo(arquivo)
-    if (problema) {
-      setErroFoto(problema)
-      return
-    }
-    setFoto({ arquivo, previa: URL.createObjectURL(arquivo) })
-  }
-
-  async function salvar(e) {
-    e.preventDefault()
-    if (!sujo) return
-    setSalvando(true)
-    setErro('')
-    setErroFoto('')
-    setCampos({})
-    try {
-      if (foto) {
-        const corpo = new FormData()
-        corpo.append('arquivo', foto.arquivo)
+  function salvar() {
+    pagina.salvar(async (form, { dados, mudou }) => {
+      let home = dados.home
+      if (foto.foto) {
         try {
-          const dados = await api('/api/admin/home/foto', { metodo: 'POST', corpo })
-          setFotoUrl(dados.fotoUrl)
-          setFoto(null)
-        } catch (err) {
-          setErroFoto(err.message)
-          throw err
+          home = await api('/api/admin/home/foto', { metodo: 'POST', corpo: foto.corpo() })
+        } catch (e) {
+          foto.setErro(e.message)
+          throw e
         }
+        foto.limpar()
       }
-      if (!iguais(form, original)) {
-        const dados = await api('/api/admin/home', { metodo: 'PUT', corpo: form })
-        const atualizado = paraForm(dados)
-        setOriginal(atualizado)
-        setForm(atualizado)
+      if (mudou) {
+        home = await api('/api/admin/home', { metodo: 'PUT', corpo: form })
       }
-      setSalvo(true)
-    } catch (err) {
-      setErro(err.message)
-      setCampos(err.campos || {})
-    } finally {
-      setSalvando(false)
-    }
+      return { ...dados, home }
+    })
   }
 
   function descartar() {
-    setForm(original)
-    setFoto(null)
-    setCampos({})
-    setErro('')
-    setErroFoto('')
+    pagina.descartar()
+    foto.limpar()
   }
 
-  const fotoExibida = foto?.previa || urlArquivo(fotoUrl)
-
   return (
-    <>
-      <BarraTopo titulo="Home" trilha="Conteúdo" sujo={sujo} salvo={salvo && !carregando}>
-        {sujo && (
-          <Botao variante="fantasma" onClick={descartar} disabled={salvando} className="hidden sm:inline-flex">
-            Descartar
-          </Botao>
-        )}
-        <Botao type="submit" form="home-form" icone="fa-floppy-disk" disabled={!sujo || salvando || carregando}>
-          {salvando ? 'Salvando...' : 'Salvar'}
-        </Botao>
-      </BarraTopo>
+    <EditorPagina
+      id="home"
+      titulo="Home"
+      pagina={pagina}
+      sujoExtra={foto.foto !== null}
+      onSalvar={salvar}
+      onDescartar={descartar}
+      lateral={(form) => <PreviaHome form={form} menu={pagina.dados.menu} foto={exibida} />}
+    >
+      {(form) => (
+        <>
+          <Secao titulo="Imagem central" descricao="A foto no meio da Home. Ao clicar nela, o visitante vai para o About.">
+            <CampoFoto
+              exibida={exibida}
+              padrao={!fotoSalva && !foto.foto}
+              pendente={foto.foto}
+              onEscolher={foto.escolher}
+              onLimpar={foto.limpar}
+              erro={foto.erro}
+              desabilitado={pagina.salvando}
+            />
+          </Secao>
 
-      {carregando ? (
-        <Carregando />
-      ) : (
-        <form
-          id="home-form"
-          onSubmit={salvar}
-          className="grid gap-8 px-4 py-8 sm:px-6 lg:px-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-        >
-          <div className="min-w-0 space-y-6">
-            <Aviso>{erro}</Aviso>
-
-            <Secao titulo="Foto" descricao="Aparece no centro da Home e na página Sobre.">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                <div className="h-28 w-28 flex-shrink-0 overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900">
-                  {fotoExibida ? (
-                    <img src={fotoExibida} alt="Foto atual" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-2xl text-neutral-700">
-                      <i className="fa-solid fa-image" aria-hidden="true" />
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-3">
-                  <div className="flex flex-wrap gap-2">
-                    <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-neutral-800 bg-neutral-900 px-4 text-sm font-medium text-gray-200 transition hover:border-neutral-700 hover:bg-neutral-800">
-                      <i className="fa-solid fa-upload" aria-hidden="true" />
-                      {fotoExibida ? 'Trocar foto' : 'Escolher foto'}
-                      <input type="file" accept={ACCEPT} className="hidden" onChange={escolherFoto} />
-                    </label>
-                    {foto && (
-                      <Botao variante="fantasma" onClick={() => setFoto(null)} disabled={salvando}>
-                        Remover seleção
-                      </Botao>
-                    )}
-                  </div>
-                  <p className="text-xs text-gray-500">
-                    {foto ? `${foto.arquivo.name} será enviada ao salvar.` : 'jpg, png ou webp, até 10 MB.'}
-                  </p>
-                  <Aviso>{erroFoto}</Aviso>
-                </div>
+          <Secao titulo="Blocos" descricao="Os dois textos ao lado da imagem. No computador, cada título fica em uma linha.">
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">Lado esquerdo</p>
+                <Campo
+                  rotulo="Título"
+                  maxLength={100}
+                  required
+                  value={form.tituloEsquerdo}
+                  onChange={pagina.alterar('tituloEsquerdo')}
+                  erro={pagina.campos.tituloEsquerdo}
+                />
+                <AreaTexto
+                  rotulo="Texto"
+                  rows={4}
+                  maxLength={5000}
+                  value={form.textoEsquerdo}
+                  onChange={pagina.alterar('textoEsquerdo')}
+                  erro={pagina.campos.textoEsquerdo}
+                />
               </div>
-            </Secao>
-
-            <Secao titulo="Destaques" descricao="Os dois blocos ao lado da foto.">
-              <div className="grid gap-6 lg:grid-cols-2">
-                <div className="space-y-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">Lado esquerdo</p>
-                  <Campo
-                    rotulo="Título"
-                    maxLength={100}
-                    required
-                    value={form.tituloEsquerdo}
-                    onChange={alterar('tituloEsquerdo')}
-                    erro={campos.tituloEsquerdo}
-                  />
-                  <AreaTexto
-                    rotulo="Texto"
-                    rows={4}
-                    maxLength={5000}
-                    value={form.textoEsquerdo}
-                    onChange={alterar('textoEsquerdo')}
-                    erro={campos.textoEsquerdo}
-                  />
-                </div>
-                <div className="space-y-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">Lado direito</p>
-                  <Campo
-                    rotulo="Título"
-                    maxLength={100}
-                    required
-                    value={form.tituloDireito}
-                    onChange={alterar('tituloDireito')}
-                    erro={campos.tituloDireito}
-                  />
-                  <AreaTexto
-                    rotulo="Texto"
-                    rows={4}
-                    maxLength={5000}
-                    value={form.textoDireito}
-                    onChange={alterar('textoDireito')}
-                    erro={campos.textoDireito}
-                  />
-                </div>
+              <div className="space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">Lado direito</p>
+                <Campo
+                  rotulo="Título"
+                  maxLength={100}
+                  required
+                  value={form.tituloDireito}
+                  onChange={pagina.alterar('tituloDireito')}
+                  erro={pagina.campos.tituloDireito}
+                />
+                <AreaTexto
+                  rotulo="Texto"
+                  rows={4}
+                  maxLength={5000}
+                  value={form.textoDireito}
+                  onChange={pagina.alterar('textoDireito')}
+                  erro={pagina.campos.textoDireito}
+                />
               </div>
-            </Secao>
-
-            <Secao titulo="Sobre mim" descricao="Deixe uma linha em branco entre os parágrafos.">
-              <AreaTexto
-                rows={9}
-                maxLength={10000}
-                value={form.sobre}
-                onChange={alterar('sobre')}
-                erro={campos.sobre}
-              />
-            </Secao>
-          </div>
-
-          <aside className="min-w-0">
-            <div className="space-y-3 xl:sticky xl:top-24">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-white">Prévia ao vivo</h2>
-                <span className="flex items-center gap-1.5 text-xs text-gray-500">
-                  <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
-                  Atualiza enquanto você digita
-                </span>
-              </div>
-              <PreviaHome form={form} foto={fotoExibida} />
             </div>
-          </aside>
-        </form>
+          </Secao>
+        </>
       )}
-    </>
+    </EditorPagina>
   )
 }

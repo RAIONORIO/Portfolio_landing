@@ -1,6 +1,18 @@
-const ITENS = [
-  { id: 'home', rotulo: 'Home', icone: 'fa-house' },
-  { id: 'produtos', rotulo: 'Produtos', icone: 'fa-box-open' },
+const GRUPOS = [
+  {
+    titulo: 'Páginas',
+    itens: [
+      { id: 'menu', rotulo: 'Menu', icone: 'fa-bars-staggered' },
+      { id: 'home', rotulo: 'Home', icone: 'fa-house' },
+      { id: 'about', rotulo: 'About', icone: 'fa-user' },
+      { id: 'resume', rotulo: 'Resume', icone: 'fa-file-lines' },
+      { id: 'portfolio', rotulo: 'Portfolio', icone: 'fa-briefcase' },
+    ],
+  },
+  {
+    titulo: 'Loja',
+    itens: [{ id: 'produtos', rotulo: 'Produtos', icone: 'fa-box-open' }],
+  },
 ]
 
 function Item({ ativo, icone, children, ...props }) {
@@ -53,12 +65,16 @@ export default function Sidebar({ aba, aberto, onFechar, onAba, onVerSite, onSai
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3">
-          <p className="px-3 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-wider text-gray-600">Conteúdo</p>
-          {ITENS.map((item) => (
-            <Item key={item.id} ativo={aba === item.id} icone={item.icone} onClick={() => onAba(item.id)}>
-              {item.rotulo}
-            </Item>
+        <nav className="flex-1 space-y-4 overflow-y-auto p-3">
+          {GRUPOS.map((grupo) => (
+            <div key={grupo.titulo} className="space-y-1">
+              <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-gray-600">{grupo.titulo}</p>
+              {grupo.itens.map((item) => (
+                <Item key={item.id} ativo={aba === item.id} icone={item.icone} onClick={() => onAba(item.id)}>
+                  {item.rotulo}
+                </Item>
+              ))}
+            </div>
           ))}
         </nav>
 

@@ -52,6 +52,12 @@ export function urlArquivo(caminho) {
   return /^https?:\/\//.test(caminho) ? caminho : API_URL + caminho
 }
 
+export async function buscarPublico(caminho, signal) {
+  const resposta = await fetch(API_URL + caminho, { signal })
+  if (!resposta.ok) throw new ApiErro(resposta.status, `Erro ${resposta.status}`)
+  return resposta.json()
+}
+
 export async function api(caminho, { metodo = 'GET', corpo, autenticado = true } = {}) {
   const headers = {}
   if (autenticado) {

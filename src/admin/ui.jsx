@@ -45,6 +45,34 @@ export function Campo({ rotulo, dica, erro, prefixo, id, ...props }) {
   )
 }
 
+export function Selecao({ rotulo, dica, erro, id, opcoes, ...props }) {
+  const automatico = useId()
+  const campoId = id || automatico
+  return (
+    <div>
+      <Rotulo htmlFor={campoId}>{rotulo}</Rotulo>
+      <div className={`relative ${moldura(erro)}`}>
+        <select
+          id={campoId}
+          {...props}
+          className="w-full appearance-none bg-transparent py-2.5 pl-3 pr-9 text-sm text-white outline-none [&>option]:bg-neutral-900"
+        >
+          {opcoes.map((o) => (
+            <option key={o.valor} value={o.valor}>
+              {o.rotulo}
+            </option>
+          ))}
+        </select>
+        <i
+          className="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-500"
+          aria-hidden="true"
+        />
+      </div>
+      <Rodape erro={erro} dica={dica} />
+    </div>
+  )
+}
+
 export function AreaTexto({ rotulo, dica, erro, rows = 4, id, value = '', maxLength, ...props }) {
   const automatico = useId()
   const campoId = id || automatico
