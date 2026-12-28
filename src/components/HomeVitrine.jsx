@@ -33,11 +33,6 @@ export default function HomeVitrine({ home, onInterno, onAbrirAbout }) {
 
   return (
     <section className="relative isolate overflow-hidden bg-black text-white">
-      <div className="fundo-vitrine absolute inset-0 -z-20" />
-      <div className="grade-vitrine absolute inset-0 -z-10" />
-      <div className="flutuar pointer-events-none absolute right-[8%] top-[18%] -z-10 h-[38vmax] w-[38vmax] rounded-full bg-blue-600/15 blur-[120px]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-black" />
-
       <div className="largura-site flex min-h-svh flex-col pt-16">
         <div className="grid flex-1 items-center gap-10 py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:py-8">
           <div className="min-w-0">
@@ -55,7 +50,7 @@ export default function HomeVitrine({ home, onInterno, onAbrirAbout }) {
             )}
 
             <h1
-              className="entrar texto-destaque mt-6 text-[clamp(2.5rem,min(5vw,9svh),7rem)] font-extrabold leading-[1.02] tracking-tight text-balance"
+              className="entrar texto-destaque mt-6 -mb-[0.15em] pb-[0.15em] text-[clamp(2.5rem,min(5vw,9svh),7rem)] font-extrabold leading-[1.02] tracking-tight text-balance"
               style={atraso(0.15)}
             >
               {home.frase}
@@ -91,7 +86,7 @@ export default function HomeVitrine({ home, onInterno, onAbrirAbout }) {
               >
                 <img
                   src={foto}
-                  alt="Raí"
+                  alt="RaÃ­"
                   className="h-auto max-h-[62svh] w-auto max-w-full object-contain shadow-2xl shadow-blue-950/60 ring-1 ring-white/10 lg:max-h-[calc(100svh-20rem)]"
                 />
               </div>

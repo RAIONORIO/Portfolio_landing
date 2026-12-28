@@ -7,7 +7,6 @@ export default function Destaques({ titulo, subtitulo, produtos, onAbrirProduto 
   return (
     <section id="trabalhos" className="relative isolate scroll-mt-16 overflow-hidden bg-black py-20 text-white lg:py-28">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
-      <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[420px] w-[70%] -translate-x-1/2 rounded-full bg-blue-600/10 blur-[120px]" />
 
       <div className="largura-site">
         <Revelar className="mb-12 lg:mb-16">
