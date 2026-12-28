@@ -78,7 +78,7 @@ export default function AdminApp() {
 
         <div className="lg:pl-64">
           {aba === 'menu' && <MenuEditor />}
-          {aba === 'home' && <HomeEditor />}
+          {aba === 'home' && <HomeEditor onIrProdutos={() => navegar(() => irPara('produtos'))} />}
           {aba === 'about' && <AboutEditor />}
           {aba === 'resume' && <ResumeEditor />}
           {aba === 'portfolio' && <PortfolioEditor onIrProdutos={() => navegar(() => irPara('produtos'))} />}

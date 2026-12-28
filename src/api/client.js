@@ -49,7 +49,7 @@ function expirar() {
 
 export function urlArquivo(caminho) {
   if (!caminho) return null
-  return /^https?:\/\//.test(caminho) ? caminho : API_URL + caminho
+  return /^(https?:\/\/|blob:)/.test(caminho) ? caminho : API_URL + caminho
 }
 
 export async function buscarPublico(caminho, signal) {

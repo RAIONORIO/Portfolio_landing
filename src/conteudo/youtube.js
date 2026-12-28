@@ -27,3 +27,7 @@ export function urlEmbed(url) {
   const id = extrairIdYoutube(url)
   return id ? `https://www.youtube-nocookie.com/embed/${id}` : null
 }
+
+export function capaYoutube(id) {
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null
+}

@@ -1,3 +1,4 @@
+import { linkValido } from './links'
 import { REDES } from './redes'
 
 export const PADRAO = {
@@ -9,6 +10,15 @@ export const PADRAO = {
     portfolio: 'Portfolio',
   },
   home: {
+    chamada: 'Game dev · 3D artist',
+    frase: 'Jogos e mundos 3D, do conceito ao gameplay.',
+    subtitulo: '',
+    botaoPrincipalTexto: 'Ver trabalhos',
+    botaoPrincipalLink: '#trabalhos',
+    botaoContatoTexto: 'Falar comigo',
+    botaoContatoLink: 'https://wa.me/5511970587597',
+    destaquesTitulo: 'Trabalhos em destaque',
+    destaquesSubtitulo: '',
     tituloEsquerdo: 'Game Creator',
     textoEsquerdo: 'Crio jogos do conceito ao gameplay. Mundos, sistemas e experiências feitos para jogar.',
     tituloDireito: '3D Artist',
@@ -192,6 +202,15 @@ export function mesclar(dados) {
       portfolio: obrigatorio(m.portfolio, P.menu.portfolio),
     },
     home: {
+      chamada: opcional(h.chamada, P.home.chamada),
+      frase: obrigatorio(h.frase, P.home.frase),
+      subtitulo: opcional(h.subtitulo, P.home.subtitulo),
+      botaoPrincipalTexto: obrigatorio(h.botaoPrincipalTexto, P.home.botaoPrincipalTexto),
+      botaoPrincipalLink: linkValido(h.botaoPrincipalLink) ? h.botaoPrincipalLink.trim() : P.home.botaoPrincipalLink,
+      botaoContatoTexto: obrigatorio(h.botaoContatoTexto, P.home.botaoContatoTexto),
+      botaoContatoLink: linkValido(h.botaoContatoLink) ? h.botaoContatoLink.trim() : P.home.botaoContatoLink,
+      destaquesTitulo: obrigatorio(h.destaquesTitulo, P.home.destaquesTitulo),
+      destaquesSubtitulo: opcional(h.destaquesSubtitulo, P.home.destaquesSubtitulo),
       tituloEsquerdo: obrigatorio(h.tituloEsquerdo, P.home.tituloEsquerdo),
       textoEsquerdo: opcional(h.textoEsquerdo, P.home.textoEsquerdo),
       tituloDireito: obrigatorio(h.tituloDireito, P.home.tituloDireito),

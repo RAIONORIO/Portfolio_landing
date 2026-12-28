@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import SitePublico from './SitePublico'
+import PreviaSite from './PreviaSite'
 
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 function lerRota() {
   const hash = window.location.hash
   if (hash.startsWith('#/admin')) return { tipo: 'admin' }
+  if (hash.startsWith('#/previa-home')) return { tipo: 'previa' }
   const produto = hash.match(/^#\/produtos\/([^/?#]+)/)
   if (produto) {
     try {
@@ -33,6 +35,8 @@ export default function App() {
       </Suspense>
     )
   }
+
+  if (rota.tipo === 'previa') return <PreviaSite />
 
   return <SitePublico produtoSlug={rota.tipo === 'produto' ? rota.slug : null} />
 }

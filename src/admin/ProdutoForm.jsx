@@ -5,7 +5,7 @@ import ConfirmDialog from './ConfirmDialog'
 import { useAlteracoesPendentes } from './contexto'
 import ImagensProduto from './ImagensProduto'
 import { Alternador, AreaTexto, Aviso, Botao, Campo, Esqueleto, Secao, Selo } from './ui'
-import { urlEmbed } from './youtube'
+import { urlEmbed } from '../conteudo/youtube'
 
 const VAZIO = {
   titulo: '',

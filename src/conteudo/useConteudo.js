@@ -7,20 +7,19 @@ const TEMPO_LIMITE = 5000
 export function useConteudo() {
   const [conteudo, setConteudo] = useState(PADRAO)
   const [produtos, setProdutos] = useState([])
+  const [destaques, setDestaques] = useState([])
 
   useEffect(() => {
     const controle = new AbortController()
     const limite = setTimeout(() => controle.abort(), TEMPO_LIMITE)
 
-    const site = buscarPublico('/api/site', controle.signal)
-      .then((dados) => setConteudo(mesclar(dados)))
-      .catch(() => {})
+    const pedidos = [
+      buscarPublico('/api/site', controle.signal).then((dados) => setConteudo(mesclar(dados))),
+      buscarPublico('/api/produtos', controle.signal).then((dados) => Array.isArray(dados) && setProdutos(dados)),
+      buscarPublico('/api/destaques', controle.signal).then((dados) => Array.isArray(dados) && setDestaques(dados)),
+    ].map((p) => p.catch(() => {}))
 
-    const lista = buscarPublico('/api/produtos', controle.signal)
-      .then((dados) => Array.isArray(dados) && setProdutos(dados))
-      .catch(() => {})
-
-    Promise.allSettled([site, lista]).finally(() => clearTimeout(limite))
+    Promise.allSettled(pedidos).finally(() => clearTimeout(limite))
 
     return () => {
       clearTimeout(limite)
@@ -28,5 +27,5 @@ export function useConteudo() {
     }
   }, [])
 
-  return { conteudo, produtos }
+  return { conteudo, produtos, destaques }
 }
