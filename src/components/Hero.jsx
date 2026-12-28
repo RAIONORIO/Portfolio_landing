@@ -27,24 +27,22 @@ export default function Hero({ setPage }) {
         {/* LEFT */}
         <div className="order-2 md:order-1 text-center md:text-left">
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold leading-tight">
-            developer
+            Game Creator
           </h1>
 
 <p className="mt-4 text-gray-400 leading-relaxed max-w-md mx-auto md:mx-0">
-  Transformo ideias em produtos digitais funcionais.
-  Mais do que código, busco criar soluções claras, eficientes e com propósito — conectando tecnologia, experiência e resultado.
+  Crio jogos do conceito ao gameplay. Mundos, sistemas e experiências feitos para jogar.
 </p>
         </div>
 
         {/* RIGHT */}
         <div className="order-3 text-center md:text-right">
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold leading-tight">
-            {"<full-stack />"}
+            3D Artist
           </h1>
 
 <p className="mt-4 text-gray-400 leading-relaxed max-w-md mx-auto md:mx-0">
-  Desenvolvimento não é só código — é resolver problemas.
-  Crio aplicações que fazem sentido, performam bem e entregam resultado no mundo real.
+  Modelo peças e cenários em 3D no Blender, prontos para ganhar vida dentro do jogo.
 </p>
         </div>
 

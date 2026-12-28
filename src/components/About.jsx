@@ -10,7 +10,7 @@ export default function About() {
         <div className="w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 relative flex-shrink-0">
           <img
             src={rai}
-            alt="Raí Onório"
+            alt="Raí Onorio"
             className="w-full h-full object-cover rounded-full shadow-xl"
           />
         </div>
@@ -23,19 +23,15 @@ export default function About() {
 
           <div className="text-gray-400 leading-relaxed space-y-4">
             <p>
-              Sou desenvolvedor Full Stack e suporte técnico, com experiência prática na criação de aplicações web, APIs, sistemas internos, automações e ferramentas próprias.
+              Raí Onorio. Game developer, 3D artist e creator.
             </p>
 
             <p>
-              Trabalho com React, JavaScript, TypeScript, Python, FastAPI, Java, Spring Boot, Git, GitHub, Tauri e integração Android, desenvolvendo soluções completas do frontend ao backend.
+              Crio jogos com Unreal Engine e produzo modelos 3D no Blender.
             </p>
 
             <p>
-              Tenho foco em transformar problemas reais em sistemas funcionais, organizados e escaláveis, com atenção à interface, arquitetura, banco de dados, autenticação, performance e experiência do usuário.
-            </p>
-
-            <p>
-              Também atuo com diagnóstico técnico de computadores, redes, impressoras, projetores, cabeamento, HDMI, switches e infraestrutura, unindo conhecimento de software, hardware e operação no ambiente real.
+              Com base Full Stack, desenvolvo também o que sustenta o jogo: backend, banco de dados e autenticação.
             </p>
           </div>
 
