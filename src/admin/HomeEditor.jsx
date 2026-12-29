@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import raiPadrao from '../assets/rai.png'
 import { api, buscarPublico, urlArquivo } from '../api/client'
-import { destinoInterno, linkValido } from '../conteudo/links'
+import { PADRAO } from '../conteudo/padrao'
 import { capaYoutube, extrairIdYoutube } from '../conteudo/youtube'
+import { formatarPreco } from '../conteudo/preco'
 import CampoFoto from './CampoFoto'
 import EditorPagina from './EditorPagina'
 import PreviaHome from './PreviaHome'
-import { AreaTexto, Aviso, Botao, Campo, Secao, Selecao, Selo } from './ui'
+import { AreaTexto, Aviso, Botao, Campo, Secao, Selo } from './ui'
 import { useFotoPendente } from './useFotoPendente'
 import { usePagina } from './usePagina'
 
@@ -26,46 +27,8 @@ const CAMPOS = [
   'destaquesSubtitulo',
 ]
 
-const DESTINOS = [
-  { valor: '#trabalhos', rotulo: 'Seção de destaques' },
-  { valor: '#portfolio', rotulo: 'Página Portfolio' },
-  { valor: '#about', rotulo: 'Página About' },
-  { valor: '#resume', rotulo: 'Página Resume' },
-  { valor: 'externo', rotulo: 'Link externo' },
-]
-
 function paraForm(d) {
   return Object.fromEntries(CAMPOS.map((c) => [c, d.home?.[c] ?? '']))
-}
-
-function EditorBotao({ titulo, texto, link, onTexto, onLink, erroTexto, erroLink }) {
-  const destino = destinoInterno(link) ? link.trim() : 'externo'
-  const incompleto = destino === 'externo' && link.trim() !== '' && link.trim() !== 'https://' && !linkValido(link)
-  return (
-    <div className="space-y-4 rounded-xl border border-neutral-800 bg-neutral-950/50 p-4">
-      <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">{titulo}</p>
-      <Campo rotulo="Texto" maxLength={40} required value={texto} onChange={onTexto} erro={erroTexto} />
-      <Selecao
-        rotulo="Destino"
-        opcoes={DESTINOS}
-        value={destino}
-        onChange={(e) => onLink(e.target.value === 'externo' ? 'https://' : e.target.value)}
-        erro={destino === 'externo' ? undefined : erroLink}
-      />
-      {destino === 'externo' && (
-        <Campo
-          rotulo="Link"
-          maxLength={500}
-          required
-          placeholder="https://wa.me/55... ou mailto:voce@email.com"
-          value={link}
-          onChange={(e) => onLink(e.target.value)}
-          erro={erroLink || (incompleto ? 'Use um link https:// ou mailto:' : undefined)}
-          dica="Links externos abrem em uma nova aba."
-        />
-      )}
-    </div>
-  )
 }
 
 function ListaDestaques({ destaques, carregando, onIrProdutos }) {
@@ -100,6 +63,7 @@ function ListaDestaques({ destaques, carregando, onIrProdutos }) {
               <span className="min-w-0 flex-1 truncate text-sm text-gray-200">{p.titulo}</span>
               <div className="flex flex-shrink-0 gap-1.5">
                 {videoId && <Selo tom="azul" icone="fa-play">Vídeo</Selo>}
+                {formatarPreco(p.preco, p.moeda) && <Selo tom="azul">{formatarPreco(p.preco, p.moeda)}</Selo>}
                 {p.compraUrl && <Selo tom="cinza">Compra</Selo>}
               </div>
             </li>
@@ -107,7 +71,7 @@ function ListaDestaques({ destaques, carregando, onIrProdutos }) {
         })}
       </ul>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-gray-500">Até 6 produtos publicados com destaque, dos mais recentes aos mais antigos.</p>
+        <p className="text-xs text-gray-500">Até 6 produtos publicados com destaque, dos mais recentes aos mais antigos. Ficam entre o topo e os blocos.</p>
         <Botao variante="secundario" tamanho="sm" onClick={onIrProdutos}>
           Gerenciar
         </Botao>
@@ -170,7 +134,6 @@ export default function HomeEditor({ onIrProdutos }) {
       onDescartar={descartar}
       lateral={(form) => (
         <PreviaHome
-          menu={pagina.dados.menu}
           home={{ ...form, fotoUrl: foto.foto?.previa || pagina.dados.home?.fotoUrl || null }}
           destaques={destaques}
         />
@@ -208,29 +171,6 @@ export default function HomeEditor({ onIrProdutos }) {
             />
           </Secao>
 
-          <Secao titulo="Botões" descricao="O primeiro é o botão azul; o segundo tem contorno.">
-            <div className="grid gap-4 lg:grid-cols-2">
-              <EditorBotao
-                titulo="Botão principal"
-                texto={form.botaoPrincipalTexto}
-                link={form.botaoPrincipalLink}
-                onTexto={pagina.alterar('botaoPrincipalTexto')}
-                onLink={(v) => pagina.definir('botaoPrincipalLink', v)}
-                erroTexto={c.botaoPrincipalTexto}
-                erroLink={c.botaoPrincipalLink}
-              />
-              <EditorBotao
-                titulo="Botão de contato"
-                texto={form.botaoContatoTexto}
-                link={form.botaoContatoLink}
-                onTexto={pagina.alterar('botaoContatoTexto')}
-                onLink={(v) => pagina.definir('botaoContatoLink', v)}
-                erroTexto={c.botaoContatoTexto}
-                erroLink={c.botaoContatoLink}
-              />
-            </div>
-          </Secao>
-
           <Secao titulo="Imagem principal" descricao="Fica ao lado da frase no computador e abaixo dos botões no celular.">
             <CampoFoto
               exibida={exibida}
@@ -243,18 +183,10 @@ export default function HomeEditor({ onIrProdutos }) {
             />
           </Secao>
 
-          <Secao titulo="Blocos" descricao="Os dois cards abaixo do topo. No computador, cada título fica em uma linha.">
+          <Secao titulo="Blocos" descricao="Textos dos dois cards abaixo do topo.">
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">Bloco 1</p>
-                <Campo
-                  rotulo="Título"
-                  maxLength={100}
-                  required
-                  value={form.tituloEsquerdo}
-                  onChange={pagina.alterar('tituloEsquerdo')}
-                  erro={c.tituloEsquerdo}
-                />
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">{PADRAO.home.tituloEsquerdo}</p>
                 <AreaTexto
                   rotulo="Texto"
                   rows={4}
@@ -265,15 +197,7 @@ export default function HomeEditor({ onIrProdutos }) {
                 />
               </div>
               <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">Bloco 2</p>
-                <Campo
-                  rotulo="Título"
-                  maxLength={100}
-                  required
-                  value={form.tituloDireito}
-                  onChange={pagina.alterar('tituloDireito')}
-                  erro={c.tituloDireito}
-                />
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">{PADRAO.home.tituloDireito}</p>
                 <AreaTexto
                   rotulo="Texto"
                   rows={4}
@@ -286,25 +210,15 @@ export default function HomeEditor({ onIrProdutos }) {
             </div>
           </Secao>
 
-          <Secao titulo="Trabalhos em destaque" descricao="Produtos publicados e marcados como destaque, com imagem, vídeo e botão de compra.">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Campo
-                rotulo="Título da seção"
-                maxLength={100}
-                required
-                value={form.destaquesTitulo}
-                onChange={pagina.alterar('destaquesTitulo')}
-                erro={c.destaquesTitulo}
-              />
-              <Campo
-                rotulo="Subtítulo"
-                maxLength={300}
-                value={form.destaquesSubtitulo}
-                onChange={pagina.alterar('destaquesSubtitulo')}
-                erro={c.destaquesSubtitulo}
-                dica="Opcional."
-              />
-            </div>
+          <Secao titulo={PADRAO.home.destaquesTitulo} descricao="Produtos publicados e marcados como destaque, com imagem, vídeo e botão de compra.">
+            <Campo
+              rotulo="Subtítulo"
+              maxLength={300}
+              value={form.destaquesSubtitulo}
+              onChange={pagina.alterar('destaquesSubtitulo')}
+              erro={c.destaquesSubtitulo}
+              dica="Opcional."
+            />
             <ListaDestaques destaques={destaques} carregando={carregandoDestaques} onIrProdutos={onIrProdutos} />
           </Secao>
         </>

@@ -2,11 +2,9 @@ const GRUPOS = [
   {
     titulo: 'Páginas',
     itens: [
-      { id: 'menu', rotulo: 'Menu', icone: 'fa-bars-staggered' },
       { id: 'home', rotulo: 'Home', icone: 'fa-house' },
       { id: 'about', rotulo: 'About', icone: 'fa-user' },
       { id: 'resume', rotulo: 'Resume', icone: 'fa-file-lines' },
-      { id: 'portfolio', rotulo: 'Portfolio', icone: 'fa-briefcase' },
     ],
   },
   {

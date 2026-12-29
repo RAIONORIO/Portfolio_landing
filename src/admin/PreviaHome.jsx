@@ -7,7 +7,7 @@ const TELAS = [
   { id: 'celular', rotulo: 'Celular', icone: 'fa-mobile-screen', largura: 390, altura: 844 },
 ]
 
-export default function PreviaHome({ menu, home, destaques }) {
+export default function PreviaHome({ home, destaques }) {
   const [telaId, setTelaId] = useState('fhd')
   const [largura, setLargura] = useState(0)
   const [pronta, setPronta] = useState(false)
@@ -28,8 +28,8 @@ export default function PreviaHome({ menu, home, destaques }) {
   }, [])
 
   const enviar = useCallback(() => {
-    quadro.current?.contentWindow?.postMessage({ tipo: TIPO_DADOS, menu, home, destaques }, window.location.origin)
-  }, [menu, home, destaques])
+    quadro.current?.contentWindow?.postMessage({ tipo: TIPO_DADOS, home, destaques }, window.location.origin)
+  }, [home, destaques])
 
   useEffect(() => {
     function receber(e) {

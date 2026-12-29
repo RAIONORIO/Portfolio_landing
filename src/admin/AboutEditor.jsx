@@ -1,6 +1,6 @@
 import raiPadrao from '../assets/rai2.png'
 import { api, urlArquivo } from '../api/client'
-import { paragrafos } from '../conteudo/padrao'
+import { PADRAO, paragrafos } from '../conteudo/padrao'
 import { LISTA_REDES, REDES } from '../conteudo/redes'
 import CampoFoto from './CampoFoto'
 import EditorPagina from './EditorPagina'
@@ -23,7 +23,7 @@ function Previa({ form, foto }) {
       <div className="flex items-center gap-6 px-6 py-10 text-white">
         <img src={foto} alt="" className="h-24 w-24 flex-shrink-0 rounded-full object-cover shadow-xl 2xl:h-28 2xl:w-28" />
         <div className="min-w-0">
-          <p className="text-xl font-bold">{form.titulo || <span className="italic opacity-40">Título</span>}</p>
+          <p className="text-xl font-bold">{PADRAO.about.titulo}</p>
           <div className="mt-3 space-y-2 text-[11px] leading-relaxed text-gray-400">
             {textos.length > 0 ? (
               textos.map((t, i) => (
@@ -103,14 +103,6 @@ export default function AboutEditor() {
       {(form) => (
         <>
           <Secao titulo="Texto">
-            <Campo
-              rotulo="Título"
-              maxLength={100}
-              required
-              value={form.titulo}
-              onChange={pagina.alterar('titulo')}
-              erro={pagina.campos.titulo}
-            />
             <AreaTexto
               rotulo="Parágrafos"
               dica="Deixe uma linha em branco entre os parágrafos."

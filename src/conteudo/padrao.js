@@ -1,4 +1,3 @@
-import { linkValido } from './links'
 import { REDES } from './redes'
 
 export const PADRAO = {
@@ -7,7 +6,7 @@ export const PADRAO = {
     home: 'Home',
     about: 'About',
     resume: 'Resume',
-    portfolio: 'Portfolio',
+    portfolio: 'Produtos',
   },
   home: {
     chamada: 'Game dev · 3D artist',
@@ -108,65 +107,7 @@ export const PADRAO = {
     ],
   },
   portfolio: {
-    titulo: 'Portfolio',
-    tituloProdutos: 'Produtos',
-    textoLink: 'Abrir repositório →',
-    cards: [
-      {
-        nome: 'Portfolio Landing',
-        descricao: 'Meu portfólio pessoal e landing page profissional.',
-        tecnologia: 'React / Tailwind CSS',
-        url: 'https://github.com/RAIONORIO/Portfolio_landing',
-      },
-      {
-        nome: 'iNVOICE',
-        descricao: 'Sistema para edição e aprovação de orçamentos.',
-        tecnologia: 'TypeScript',
-        url: 'https://github.com/RAIONORIO/iNVOICE',
-      },
-      {
-        nome: 'Hirui Livro Projeto',
-        descricao: 'Projeto editorial editável do livro Hirui Naki Chisuji.',
-        tecnologia: 'HTML / Python',
-        url: 'https://github.com/RAIONORIO/hirui-livro-projeto',
-      },
-      {
-        nome: 'Rai Code',
-        descricao: 'App desktop para auxiliar diretamente na pasta do código.',
-        tecnologia: 'Tauri / React / Rust',
-        url: 'https://github.com/RAIONORIO/rai-code',
-      },
-      {
-        nome: 'Hirui Frontend',
-        descricao: 'Frontend do site oficial de Hirui Naki Chisuji.',
-        tecnologia: 'HTML / CSS / JavaScript',
-        url: 'https://github.com/RAIONORIO/hirui-naki-chisuji-frontend',
-      },
-      {
-        nome: 'Hirui Backend',
-        descricao: 'Backend do site oficial de Hirui Naki Chisuji.',
-        tecnologia: 'Python / FastAPI',
-        url: 'https://github.com/RAIONORIO/hirui-naki-chisuji-backend',
-      },
-      {
-        nome: 'Jarvis Assistente Pessoal',
-        descricao: 'Assistente pessoal desktop e Android com interface minimalista.',
-        tecnologia: 'Tauri / React / Kotlin',
-        url: 'https://github.com/RAIONORIO/jarvis-assistente-pessoal',
-      },
-      {
-        nome: 'Lacerda Academy',
-        descricao: 'Plataforma EAD para Direito Imobiliário e Notarial.',
-        tecnologia: 'React / TypeScript',
-        url: 'https://github.com/RAIONORIO/lacerda-academy-2',
-      },
-      {
-        nome: 'Yggdra System',
-        descricao: 'Sistema de configuração de soluções digitais.',
-        tecnologia: 'JavaScript / Frontend',
-        url: 'https://github.com/RAIONORIO/yggdra-system-frontend',
-      },
-    ],
+    titulo: 'Produtos',
   },
 }
 
@@ -187,57 +128,44 @@ function lista(valor, reserva) {
 export function mesclar(dados) {
   if (!dados || typeof dados !== 'object') return PADRAO
   const P = PADRAO
-  const m = dados.menu || {}
   const h = dados.home || {}
   const a = dados.about || {}
   const r = dados.resume || {}
-  const p = dados.portfolio || {}
 
   return {
-    menu: {
-      logo: obrigatorio(m.logo, P.menu.logo),
-      home: obrigatorio(m.home, P.menu.home),
-      about: obrigatorio(m.about, P.menu.about),
-      resume: obrigatorio(m.resume, P.menu.resume),
-      portfolio: obrigatorio(m.portfolio, P.menu.portfolio),
-    },
+    menu: P.menu,
     home: {
       chamada: opcional(h.chamada, P.home.chamada),
       frase: obrigatorio(h.frase, P.home.frase),
       subtitulo: opcional(h.subtitulo, P.home.subtitulo),
-      botaoPrincipalTexto: obrigatorio(h.botaoPrincipalTexto, P.home.botaoPrincipalTexto),
-      botaoPrincipalLink: linkValido(h.botaoPrincipalLink) ? h.botaoPrincipalLink.trim() : P.home.botaoPrincipalLink,
-      botaoContatoTexto: obrigatorio(h.botaoContatoTexto, P.home.botaoContatoTexto),
-      botaoContatoLink: linkValido(h.botaoContatoLink) ? h.botaoContatoLink.trim() : P.home.botaoContatoLink,
-      destaquesTitulo: obrigatorio(h.destaquesTitulo, P.home.destaquesTitulo),
+      botaoPrincipalTexto: P.home.botaoPrincipalTexto,
+      botaoPrincipalLink: P.home.botaoPrincipalLink,
+      botaoContatoTexto: P.home.botaoContatoTexto,
+      botaoContatoLink: P.home.botaoContatoLink,
+      destaquesTitulo: P.home.destaquesTitulo,
       destaquesSubtitulo: opcional(h.destaquesSubtitulo, P.home.destaquesSubtitulo),
-      tituloEsquerdo: obrigatorio(h.tituloEsquerdo, P.home.tituloEsquerdo),
+      tituloEsquerdo: P.home.tituloEsquerdo,
       textoEsquerdo: opcional(h.textoEsquerdo, P.home.textoEsquerdo),
-      tituloDireito: obrigatorio(h.tituloDireito, P.home.tituloDireito),
+      tituloDireito: P.home.tituloDireito,
       textoDireito: opcional(h.textoDireito, P.home.textoDireito),
       fotoUrl: h.fotoUrl || null,
     },
     about: {
-      titulo: obrigatorio(a.titulo, P.about.titulo),
+      titulo: P.about.titulo,
       texto: opcional(a.texto, P.about.texto),
       fotoUrl: a.fotoUrl || null,
       sociais: lista(a.sociais, P.about.sociais).filter((s) => s && REDES[s.rede] && s.url),
     },
     resume: {
-      titulo: obrigatorio(r.titulo, P.resume.titulo),
-      tituloSkills: obrigatorio(r.tituloSkills, P.resume.tituloSkills),
-      tituloExperiencias: obrigatorio(r.tituloExperiencias, P.resume.tituloExperiencias),
-      tituloProjetos: obrigatorio(r.tituloProjetos, P.resume.tituloProjetos),
+      titulo: P.resume.titulo,
+      tituloSkills: P.resume.tituloSkills,
+      tituloExperiencias: P.resume.tituloExperiencias,
+      tituloProjetos: P.resume.tituloProjetos,
       skills: lista(r.skills, P.resume.skills).filter((s) => s && s.nome),
       experiencias: lista(r.experiencias, P.resume.experiencias).filter((e) => e && e.titulo),
       projetos: lista(r.projetos, P.resume.projetos).filter((e) => e && e.nome),
     },
-    portfolio: {
-      titulo: obrigatorio(p.titulo, P.portfolio.titulo),
-      tituloProdutos: obrigatorio(p.tituloProdutos, P.portfolio.tituloProdutos),
-      textoLink: obrigatorio(p.textoLink, P.portfolio.textoLink),
-      cards: lista(p.cards, P.portfolio.cards).filter((c) => c && c.nome),
-    },
+    portfolio: P.portfolio,
   }
 }
 

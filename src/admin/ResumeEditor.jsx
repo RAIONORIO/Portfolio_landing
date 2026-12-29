@@ -1,4 +1,5 @@
 import { api } from '../api/client'
+import { PADRAO } from '../conteudo/padrao'
 import EditorPagina from './EditorPagina'
 import ListaEditavel from './ListaEditavel'
 import { AreaTexto, Campo, Secao } from './ui'
@@ -38,35 +39,12 @@ export default function ResumeEditor() {
     )
   }
 
-  const titulos = [
-    ['titulo', 'Título da página'],
-    ['tituloSkills', 'Título das skills'],
-    ['tituloExperiencias', 'Título das experiências'],
-    ['tituloProjetos', 'Título dos projetos'],
-  ]
-
   return (
     <EditorPagina id="resume" titulo="Resume" pagina={pagina} onSalvar={salvar}>
       {(form) => (
         <>
-          <Secao titulo="Títulos">
-            <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-4">
-              {titulos.map(([campo, rotulo]) => (
-                <Campo
-                  key={campo}
-                  rotulo={rotulo}
-                  maxLength={100}
-                  required
-                  value={form[campo]}
-                  onChange={pagina.alterar(campo)}
-                  erro={pagina.campos[campo]}
-                />
-              ))}
-            </div>
-          </Secao>
-
           <div className="grid gap-6 2xl:grid-cols-2">
-            <Secao titulo={form.tituloSkills || 'Skills'} descricao="Cada item vira um bloco na grade." acoes={<Contador n={form.skills.length} />}>
+            <Secao titulo={PADRAO.resume.tituloSkills} descricao="Cada item vira um bloco na grade." acoes={<Contador n={form.skills.length} />}>
               <ListaEditavel
                 nome="skills"
                 itens={form.skills}
@@ -93,7 +71,7 @@ export default function ResumeEditor() {
             </Secao>
 
             <Secao
-              titulo={form.tituloExperiencias || 'Experiência'}
+              titulo={PADRAO.resume.tituloExperiencias}
               descricao="Título e descrição de cada experiência."
               acoes={<Contador n={form.experiencias.length} />}
             >
@@ -134,7 +112,7 @@ export default function ResumeEditor() {
           </div>
 
           <Secao
-            titulo={form.tituloProjetos || 'Projetos em Destaque'}
+            titulo={PADRAO.resume.tituloProjetos}
             descricao="Cards de projetos no fim da página."
             acoes={<Contador n={form.projetos.length} />}
           >

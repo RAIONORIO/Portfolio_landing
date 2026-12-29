@@ -4,13 +4,17 @@ import BarraTopo from './BarraTopo'
 import ConfirmDialog from './ConfirmDialog'
 import { useAlteracoesPendentes } from './contexto'
 import ImagensProduto from './ImagensProduto'
-import { Alternador, AreaTexto, Aviso, Botao, Campo, Esqueleto, Secao, Selo } from './ui'
+import { Alternador, AreaTexto, Aviso, Botao, Campo, Esqueleto, Secao, Selecao, Selo } from './ui'
 import { urlEmbed } from '../conteudo/youtube'
+import { formatarPreco, lerPreco, MOEDAS, precoParaTexto } from '../conteudo/preco'
 
 const VAZIO = {
   titulo: '',
   slug: '',
   descricao: '',
+  resumo: '',
+  preco: '',
+  moeda: 'BRL',
   videoUrl: '',
   compraUrl: '',
   textoBotao: 'Comprar',
@@ -23,6 +27,9 @@ function paraForm(p) {
     titulo: p.titulo ?? '',
     slug: p.slug ?? '',
     descricao: p.descricao ?? '',
+    resumo: p.resumo ?? '',
+    preco: precoParaTexto(p.preco),
+    moeda: p.moeda || 'BRL',
     videoUrl: p.videoUrl ?? '',
     compraUrl: p.compraUrl ?? '',
     textoBotao: p.textoBotao ?? 'Comprar',
@@ -103,13 +110,18 @@ export default function ProdutoForm({ id, onVoltar, onCriado, onExcluido }) {
   async function salvar(e) {
     e.preventDefault()
     if (!sujo && !novo) return
+    const preco = lerPreco(form.preco)
+    if (!preco.valido) {
+      setCampos({ preco: 'Use um número com até 2 casas decimais, ex.: 49,90' })
+      return
+    }
     setSalvando(true)
     setErro('')
     setCampos({})
     try {
       const dados = await api(novo ? '/api/admin/produtos' : `/api/admin/produtos/${id}`, {
         metodo: novo ? 'POST' : 'PUT',
-        corpo: form,
+        corpo: { ...form, preco: preco.valor },
       })
       if (novo) {
         onCriado(dados.id)
@@ -143,6 +155,8 @@ export default function ProdutoForm({ id, onVoltar, onCriado, onExcluido }) {
 
   const embed = urlEmbed(form.videoUrl)
   const videoInvalido = form.videoUrl.trim() !== '' && !embed
+  const precoLido = lerPreco(form.preco)
+  const precoExibido = precoLido.valido ? formatarPreco(precoLido.valor, form.moeda) : null
   const titulo = form.titulo.trim() || (novo ? 'Novo produto' : 'Produto sem título')
 
   const trilha = (
@@ -217,33 +231,47 @@ export default function ProdutoForm({ id, onVoltar, onCriado, onExcluido }) {
                 onChange={alterar('descricao')}
                 erro={campos.descricao}
               />
+              <AreaTexto
+                rotulo="Resumo curto"
+                rows={2}
+                maxLength={200}
+                placeholder="Uma ou duas frases para o card de destaque."
+                value={form.resumo}
+                onChange={alterar('resumo')}
+                erro={campos.resumo}
+                dica="Aparece nos cards. Se ficar vazio, usa o começo da descrição."
+              />
             </Secao>
 
-            <Secao titulo="Compra" descricao="Para onde o botão do produto leva.">
-              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_220px]">
+            <Secao titulo="Compra" descricao="Preço e para onde o botão do produto leva.">
+              <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_180px]">
                 <Campo
-                  rotulo="Link de compra"
-                  type="url"
-                  maxLength={500}
-                  placeholder="https://www.fab.com/listings/..."
-                  value={form.compraUrl}
-                  onChange={alterar('compraUrl')}
-                  erro={campos.compraUrl}
-                  dica="Precisa começar com https://"
+                  rotulo="Preço"
+                  inputMode="decimal"
+                  maxLength={12}
+                  placeholder="Ex.: 49,90"
+                  value={form.preco}
+                  onChange={alterar('preco')}
+                  erro={campos.preco || (precoLido.valido ? undefined : 'Use um número com até 2 casas decimais, ex.: 49,90')}
+                  dica="Opcional. Use 0 para Grátis; vazio esconde o preço."
                 />
-                <Campo
-                  rotulo="Texto do botão"
-                  maxLength={40}
-                  placeholder="Comprar"
-                  value={form.textoBotao}
-                  onChange={alterar('textoBotao')}
-                  erro={campos.textoBotao}
-                />
+                <Selecao rotulo="Moeda" opcoes={MOEDAS} value={form.moeda} onChange={alterar('moeda')} erro={campos.moeda} />
               </div>
+              <Campo
+                rotulo="Link de compra"
+                type="url"
+                maxLength={500}
+                placeholder="https://www.fab.com/listings/..."
+                value={form.compraUrl}
+                onChange={alterar('compraUrl')}
+                erro={campos.compraUrl}
+                dica="Precisa começar com https://"
+              />
               <div className="flex items-center gap-4 rounded-xl border border-dashed border-neutral-800 px-4 py-3">
-                <span className="text-xs text-gray-500">Prévia do botão</span>
+                <span className="text-xs text-gray-500">Prévia</span>
+                {precoExibido && <span className="text-lg font-bold text-white">{precoExibido}</span>}
                 <span className="inline-flex items-center gap-2 rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white">
-                  {form.textoBotao.trim() || 'Comprar'}
+                  Comprar
                   <i className="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true" />
                 </span>
               </div>

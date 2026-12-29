@@ -1,6 +1,6 @@
 import { capaYoutube } from '../conteudo/youtube'
 
-export default function VideoYoutube({ id, titulo, tocando, onTocar }) {
+export default function VideoYoutube({ id, titulo, tocando, onTocar, capa }) {
   if (tocando) {
     return (
       <iframe
@@ -18,12 +18,12 @@ export default function VideoYoutube({ id, titulo, tocando, onTocar }) {
       type="button"
       onClick={onTocar}
       aria-label={`Reproduzir vídeo de ${titulo}`}
-      className="group relative block h-full w-full"
+      className="group/video relative block h-full w-full"
     >
-      <img src={capaYoutube(id)} alt="" loading="lazy" className="h-full w-full object-cover" />
-      <span className="absolute inset-0 bg-black/35 transition group-hover:bg-black/15" />
-      <span className="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-500 text-white shadow-lg shadow-blue-500/40 transition group-hover:scale-110">
-        <i className="fa-solid fa-play ml-1 text-xl" aria-hidden="true"></i>
+      <img src={capa || capaYoutube(id)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover/video:scale-105" />
+      <span className="absolute inset-0 bg-black/30 transition group-hover/video:bg-black/10" />
+      <span className="absolute inset-0 m-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-500 text-white shadow-lg shadow-blue-500/40 transition group-hover/video:scale-110">
+        <i className="fa-solid fa-play ml-1 text-lg" aria-hidden="true"></i>
       </span>
     </button>
   )

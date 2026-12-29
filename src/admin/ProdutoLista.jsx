@@ -3,6 +3,7 @@ import { api, urlArquivo } from '../api/client'
 import BarraTopo from './BarraTopo'
 import ConfirmDialog from './ConfirmDialog'
 import { Aviso, Botao, EstadoVazio, Esqueleto, Selo } from './ui'
+import { formatarPreco } from '../conteudo/preco'
 
 const FILTROS = [
   { id: 'todos', rotulo: 'Todos', teste: () => true },
@@ -58,6 +59,9 @@ function CartaoProduto({ produto, onEditar, onExcluir }) {
         <button type="button" onClick={onEditar} className="min-w-0 text-left">
           <h3 className="truncate text-sm font-semibold text-white group-hover:text-blue-300">{produto.titulo}</h3>
           <p className="mt-0.5 truncate text-xs text-gray-500">/{produto.slug}</p>
+          {formatarPreco(produto.preco, produto.moeda) && (
+            <p className="mt-1.5 text-sm font-semibold text-blue-300">{formatarPreco(produto.preco, produto.moeda)}</p>
+          )}
         </button>
         <div className="flex flex-shrink-0 gap-1">
           <button

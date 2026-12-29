@@ -1,17 +1,32 @@
 import { useEffect, useState } from 'react'
 import { buscarPublico, urlArquivo } from '../api/client'
+import { capaYoutube, extrairIdYoutube } from '../conteudo/youtube'
+import { formatarPreco } from '../conteudo/preco'
+import VideoYoutube from './VideoYoutube'
+
+function itensDaGaleria(produto) {
+  const itens = []
+  const idVideo = extrairIdYoutube(produto.videoUrl) || extrairIdYoutube(produto.videoEmbedUrl)
+  if (idVideo) itens.push({ chave: `video-${idVideo}`, tipo: 'video', id: idVideo })
+  for (const img of produto.imagens || []) {
+    itens.push({ chave: `img-${img.id}`, tipo: 'imagem', url: urlArquivo(img.url) })
+  }
+  return itens
+}
 
 export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
   const [produto, setProduto] = useState(null)
   const [estado, setEstado] = useState('carregando')
-  const [imagemAtual, setImagemAtual] = useState(0)
+  const [atual, setAtual] = useState(0)
+  const [tocando, setTocando] = useState(false)
 
   useEffect(() => {
     const controle = new AbortController()
     buscarPublico(`/api/produtos/${encodeURIComponent(slug)}`, controle.signal)
       .then((dados) => {
         setProduto(dados)
-        setImagemAtual(0)
+        setAtual(0)
+        setTocando(false)
         setEstado('ok')
       })
       .catch((e) => {
@@ -32,16 +47,17 @@ export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
 
   if (estado === 'carregando') {
     return (
-      <section className="min-h-screen bg-black text-white pt-28 px-4">
-        <div className="max-w-6xl mx-auto animate-pulse">
+      <section className="min-h-screen bg-black text-white pt-28 pb-20">
+        <div className="largura-site animate-pulse">
           {voltar}
           <div className="h-12 w-2/3 rounded-lg bg-[#111] mb-10" />
-          <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-12">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:gap-14">
             <div className="aspect-video rounded-xl bg-[#111]" />
-            <div className="space-y-3">
+            <div className="space-y-4">
+              <div className="h-10 w-1/3 rounded bg-[#111]" />
+              <div className="h-12 w-1/2 rounded-lg bg-[#111]" />
               <div className="h-4 rounded bg-[#111]" />
               <div className="h-4 w-5/6 rounded bg-[#111]" />
-              <div className="h-4 w-4/6 rounded bg-[#111]" />
             </div>
           </div>
         </div>
@@ -51,8 +67,8 @@ export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
 
   if (estado !== 'ok') {
     return (
-      <section className="min-h-screen bg-black text-white pt-28 px-4">
-        <div className="max-w-6xl mx-auto">
+      <section className="min-h-screen bg-black text-white pt-28 pb-20">
+        <div className="largura-site">
           {voltar}
           <h1 className="text-3xl sm:text-4xl font-bold">
             {estado === 'inexistente' ? 'Produto não encontrado' : 'Não foi possível carregar o produto'}
@@ -67,76 +83,109 @@ export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
     )
   }
 
-  const imagens = produto.imagens || []
-  const principal = imagens[imagemAtual] || imagens[0]
+  const itens = itensDaGaleria(produto)
+  const item = itens[atual] || itens[0]
+  const primeiraImagem = itens.find((i) => i.tipo === 'imagem')?.url
+  const preco = formatarPreco(produto.preco, produto.moeda)
+
+  const selecionar = (index) => {
+    setAtual(index)
+    setTocando(itens[index].tipo === 'video')
+  }
 
   return (
-    <section className="min-h-screen bg-black text-white pt-28 pb-20 px-4">
-      <div className="max-w-6xl mx-auto">
+    <section className="min-h-screen bg-black text-white pt-28 pb-20">
+      <div className="largura-site">
         {voltar}
 
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-10">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 lg:mb-10">
           {produto.titulo}
         </h1>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-12">
-          <div className="space-y-6">
-            {produto.videoEmbedUrl && (
-              <div className="aspect-video w-full overflow-hidden rounded-xl border border-gray-800">
-                <iframe
-                  src={produto.videoEmbedUrl}
-                  title={`Vídeo de ${produto.titulo}`}
-                  className="w-full h-full"
-                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:gap-14">
+          <div className="min-w-0">
+            <div className="aspect-video w-full overflow-hidden rounded-xl border border-gray-800 bg-[#080808] shadow-2xl shadow-blue-950/40">
+              {!item && (
+                <div className="flex h-full w-full items-center justify-center text-gray-700">
+                  <i className="fa-solid fa-cube text-5xl" aria-hidden="true"></i>
+                </div>
+              )}
+              {item?.tipo === 'video' && (
+                <VideoYoutube
+                  key={item.chave}
+                  id={item.id}
+                  titulo={produto.titulo}
+                  tocando={tocando}
+                  onTocar={() => setTocando(true)}
+                  capa={primeiraImagem}
                 />
-              </div>
-            )}
+              )}
+              {item?.tipo === 'imagem' && (
+                <img src={item.url} alt={produto.titulo} className="h-full w-full object-contain" />
+              )}
+            </div>
 
-            {principal && (
-              <div className="aspect-video w-full overflow-hidden rounded-xl border border-gray-800 bg-[#080808]">
-                <img src={urlArquivo(principal.url)} alt={produto.titulo} className="w-full h-full object-contain" />
-              </div>
-            )}
-
-            {imagens.length > 1 && (
-              <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
-                {imagens.map((img, index) => (
+            {itens.length > 1 && (
+              <div className="mt-4 flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-6 sm:overflow-visible sm:pb-0 xl:grid-cols-8">
+                {itens.map((it, index) => (
                   <button
-                    key={img.id}
+                    key={it.chave}
                     type="button"
-                    onClick={() => setImagemAtual(index)}
-                    aria-label={`Imagem ${index + 1}`}
-                    className={`aspect-square overflow-hidden rounded-lg border transition ${
-                      index === imagemAtual ? 'border-blue-400' : 'border-gray-800 opacity-60 hover:opacity-100'
+                    onClick={() => selecionar(index)}
+                    aria-label={it.tipo === 'video' ? 'Reproduzir vídeo' : `Imagem ${index + 1}`}
+                    aria-current={index === atual}
+                    className={`relative aspect-video w-24 shrink-0 overflow-hidden rounded-lg border-2 transition sm:w-auto ${
+                      index === atual ? 'border-blue-400' : 'border-gray-800 opacity-60 hover:opacity-100'
                     }`}
                   >
-                    <img src={urlArquivo(img.url)} alt="" className="w-full h-full object-cover" />
+                    <img
+                      src={it.tipo === 'video' ? capaYoutube(it.id) : it.url}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                    {it.tipo === 'video' && (
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/40">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-500 text-white">
+                          <i className="fa-solid fa-play ml-0.5 text-[10px]" aria-hidden="true"></i>
+                        </span>
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          <div>
-            {produto.descricao && (
-              <p className="text-gray-400 leading-relaxed whitespace-pre-line">
-                {produto.descricao}
-              </p>
-            )}
+          {(preco || produto.compraUrl || produto.descricao) && (
+          <aside className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+            <div className="rounded-xl border border-gray-800 bg-[#0a0a0a] p-6 sm:p-8">
+              {preco && (
+                <p className="text-3xl font-bold text-blue-400 sm:text-4xl">{preco}</p>
+              )}
 
-            {produto.compraUrl && (
-              <a
-                href={produto.compraUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-blue-500 px-6 py-3 font-semibold text-white transition hover:bg-blue-400"
-              >
-                {produto.textoBotao || 'Comprar'}
-                <i className="fa-solid fa-arrow-up-right-from-square text-sm"></i>
-              </a>
-            )}
-          </div>
+              {produto.compraUrl && (
+                <a
+                  href={produto.compraUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${preco ? 'mt-6' : ''} flex w-full items-center justify-center gap-2 rounded-lg bg-blue-500 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-400 hover:shadow-lg hover:shadow-blue-500/30`}
+                >
+                  Comprar
+                  <i className="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                </a>
+              )}
+
+              {produto.descricao && (
+                <p
+                  className={`${preco || produto.compraUrl ? 'mt-8 border-t border-gray-800 pt-8' : ''} text-gray-400 leading-relaxed whitespace-pre-line`}
+                >
+                  {produto.descricao}
+                </p>
+              )}
+            </div>
+          </aside>
+          )}
         </div>
       </div>
     </section>

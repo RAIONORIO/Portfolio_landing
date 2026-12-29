@@ -18,7 +18,7 @@ export default function PreviaSite() {
     function receber(e) {
       if (e.origin !== window.location.origin || e.source !== window.parent) return
       if (e.data?.tipo !== TIPO_DADOS) return
-      const conteudo = mesclar({ menu: e.data.menu, home: e.data.home })
+      const conteudo = mesclar({ home: e.data.home })
       setDados({ menu: conteudo.menu, home: conteudo.home, destaques: e.data.destaques || [] })
     }
     window.addEventListener('message', receber)
@@ -31,13 +31,14 @@ export default function PreviaSite() {
   return (
     <>
       <Navbar setPage={() => {}} menu={dados.menu} />
-      <HomeVitrine home={dados.home} onInterno={rolarParaTrabalhos} onAbrirAbout={() => {}} />
-      <Destaques
-        titulo={dados.home.destaquesTitulo}
-        subtitulo={dados.home.destaquesSubtitulo}
-        produtos={dados.destaques}
-        onAbrirProduto={() => {}}
-      />
+      <HomeVitrine home={dados.home} onInterno={rolarParaTrabalhos} onAbrirAbout={() => {}}>
+        <Destaques
+          titulo={dados.home.destaquesTitulo}
+          subtitulo={dados.home.destaquesSubtitulo}
+          produtos={dados.destaques}
+          onAbrirProduto={() => {}}
+        />
+      </HomeVitrine>
     </>
   )
 }

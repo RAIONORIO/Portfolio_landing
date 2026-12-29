@@ -4,7 +4,7 @@ import HomeVitrine from './components/HomeVitrine'
 import Destaques from './components/Destaques'
 import About from './components/About'
 import Resume from './components/Resume'
-import Portfolio from './components/Portfolio'
+import Produtos from './components/Produtos'
 import ProdutoPagina from './components/ProdutoPagina'
 import { useConteudo } from './conteudo/useConteudo'
 
@@ -49,20 +49,19 @@ export default function SitePublico({ produtoSlug }) {
       ) : (
         <>
           {page === 'home' && (
-            <>
-              <HomeVitrine home={conteudo.home} onInterno={irParaInterno} onAbrirAbout={() => navegar('about')} />
+            <HomeVitrine home={conteudo.home} onInterno={irParaInterno} onAbrirAbout={() => navegar('about')}>
               <Destaques
                 titulo={conteudo.home.destaquesTitulo}
                 subtitulo={conteudo.home.destaquesSubtitulo}
                 produtos={destaques}
                 onAbrirProduto={abrirProduto}
               />
-            </>
+            </HomeVitrine>
           )}
           {page === 'about' && <About about={conteudo.about} />}
           {page === 'resume' && <Resume resume={conteudo.resume} />}
           {page === 'portfolio' && (
-            <Portfolio portfolio={conteudo.portfolio} produtos={produtos} onAbrirProduto={abrirProduto} />
+            <Produtos titulo={conteudo.portfolio.titulo} produtos={produtos} onAbrirProduto={abrirProduto} />
           )}
         </>
       )}
