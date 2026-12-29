@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { urlArquivo } from '../api/client'
+import { useIdioma, useTextos } from '../conteudo/idioma'
 import { formatarPreco, resumoDe } from '../conteudo/preco'
 import { extrairIdYoutube } from '../conteudo/youtube'
 import VideoYoutube from './VideoYoutube'
 
 export default function CardDestaque({ produto, onAbrir }) {
+  const idioma = useIdioma()
+  const textos = useTextos()
   const [tocando, setTocando] = useState(false)
   const videoId = extrairIdYoutube(produto.videoUrl)
   const imagem = produto.imagens?.length ? urlArquivo(produto.imagens[0].url) : null
-  const preco = formatarPreco(produto.preco, produto.moeda)
+  const preco = formatarPreco(produto.preco, produto.moeda, idioma)
   const resumo = resumoDe(produto)
 
   let midia
@@ -49,7 +52,7 @@ export default function CardDestaque({ produto, onAbrir }) {
                 rel="noopener noreferrer"
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 py-3 font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:bg-blue-400"
               >
-                Comprar
+                {textos.comprar}
                 <i className="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
               </a>
             )}
@@ -60,7 +63,7 @@ export default function CardDestaque({ produto, onAbrir }) {
                 produto.compraUrl ? '' : 'flex-1'
               }`}
             >
-              Ver detalhes
+              {textos.verDetalhes}
             </button>
           </div>
         </div>

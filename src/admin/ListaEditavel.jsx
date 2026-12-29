@@ -26,7 +26,6 @@ export default function ListaEditavel({
   rotuloAdicionar = 'Adicionar',
   vazio = 'Nenhum item.',
   max = 100,
-  colunas = 1,
   children,
 }) {
   const [arrastavel, setArrastavel] = useState(null)
@@ -65,7 +64,7 @@ export default function ListaEditavel({
       {itens.length === 0 ? (
         <p className="rounded-xl border border-dashed border-neutral-800 px-4 py-8 text-center text-sm text-gray-500">{vazio}</p>
       ) : (
-        <ul className={`grid gap-3 ${colunas === 2 ? 'md:grid-cols-2' : ''}`}>
+        <ul className="grid gap-3">
           {itens.map((item, i) => (
             <li
               key={item._k}

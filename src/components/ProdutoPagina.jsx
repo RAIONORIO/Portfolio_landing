@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { buscarPublico, urlArquivo } from '../api/client'
 import { capaYoutube, extrairIdYoutube } from '../conteudo/youtube'
+import { useIdioma, useTextos } from '../conteudo/idioma'
 import { formatarPreco } from '../conteudo/preco'
+import { traduzirProduto } from '../conteudo/traducao'
 import VideoYoutube from './VideoYoutube'
 
 function itensDaGaleria(produto) {
@@ -15,6 +17,8 @@ function itensDaGaleria(produto) {
 }
 
 export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
+  const idioma = useIdioma()
+  const textos = useTextos()
   const [produto, setProduto] = useState(null)
   const [estado, setEstado] = useState('carregando')
   const [atual, setAtual] = useState(0)
@@ -24,7 +28,7 @@ export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
     const controle = new AbortController()
     buscarPublico(`/api/produtos/${encodeURIComponent(slug)}`, controle.signal)
       .then((dados) => {
-        setProduto(dados)
+        setProduto(traduzirProduto(dados, idioma))
         setAtual(0)
         setTocando(false)
         setEstado('ok')
@@ -33,7 +37,7 @@ export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
         if (e.name !== 'AbortError') setEstado(e.status === 404 ? 'inexistente' : 'erro')
       })
     return () => controle.abort()
-  }, [slug])
+  }, [slug, idioma])
 
   const voltar = (
     <button
@@ -71,12 +75,12 @@ export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
         <div className="largura-site">
           {voltar}
           <h1 className="text-3xl sm:text-4xl font-bold">
-            {estado === 'inexistente' ? 'Produto não encontrado' : 'Não foi possível carregar o produto'}
+            {estado === 'inexistente' ? textos.produtoInexistente : textos.produtoErro}
           </h1>
           <p className="text-gray-400 mt-4">
             {estado === 'inexistente'
-              ? 'Ele pode ter sido removido ou ainda não foi publicado.'
-              : 'Tente novamente em alguns instantes.'}
+              ? textos.produtoInexistenteDetalhe
+              : textos.produtoErroDetalhe}
           </p>
         </div>
       </section>
@@ -86,7 +90,7 @@ export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
   const itens = itensDaGaleria(produto)
   const item = itens[atual] || itens[0]
   const primeiraImagem = itens.find((i) => i.tipo === 'imagem')?.url
-  const preco = formatarPreco(produto.preco, produto.moeda)
+  const preco = formatarPreco(produto.preco, produto.moeda, idioma)
 
   const selecionar = (index) => {
     setAtual(index)
@@ -132,7 +136,7 @@ export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
                     key={it.chave}
                     type="button"
                     onClick={() => selecionar(index)}
-                    aria-label={it.tipo === 'video' ? 'Reproduzir vídeo' : `Imagem ${index + 1}`}
+                    aria-label={it.tipo === 'video' ? textos.reproduzirVideo : textos.imagem(index + 1)}
                     aria-current={index === atual}
                     className={`relative aspect-video w-24 shrink-0 overflow-hidden rounded-lg border-2 transition sm:w-auto ${
                       index === atual ? 'border-blue-400' : 'border-gray-800 opacity-60 hover:opacity-100'
@@ -171,7 +175,7 @@ export default function ProdutoPagina({ slug, rotuloVoltar, onVoltar }) {
                   rel="noopener noreferrer"
                   className={`${preco ? 'mt-6' : ''} flex w-full items-center justify-center gap-2 rounded-lg bg-blue-500 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-400 hover:shadow-lg hover:shadow-blue-500/30`}
                 >
-                  Comprar
+                  {textos.comprar}
                   <i className="fa-solid fa-arrow-up-right-from-square text-sm"></i>
                 </a>
               )}

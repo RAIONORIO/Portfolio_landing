@@ -6,7 +6,6 @@ export default function Navbar({ setPage, menu }) {
   const itens = [
     { page: 'home', rotulo: menu.home },
     { page: 'about', rotulo: menu.about },
-    { page: 'resume', rotulo: menu.resume },
     { page: 'portfolio', rotulo: menu.portfolio },
   ]
 

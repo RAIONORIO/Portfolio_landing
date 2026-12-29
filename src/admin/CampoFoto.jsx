@@ -9,7 +9,13 @@ export default function CampoFoto({ exibida, padrao, pendente, onEscolher, onLim
           redonda ? 'rounded-full' : 'rounded-2xl'
         }`}
       >
-        <img src={exibida} alt="Foto atual" className="h-full w-full object-cover" />
+        {exibida ? (
+          <img src={exibida} alt="Foto atual" className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full items-center justify-center text-2xl text-neutral-700">
+            <i className="fa-solid fa-image" aria-hidden="true" />
+          </div>
+        )}
       </div>
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">

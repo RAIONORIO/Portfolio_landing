@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import HomeVitrine from './components/HomeVitrine'
 import Destaques from './components/Destaques'
-import { mesclar } from './conteudo/padrao'
+import { mesclar, PADRAO } from './conteudo/padrao'
 import { TIPO_DADOS, TIPO_PRONTA } from './conteudo/previa'
 
 
@@ -19,7 +19,7 @@ export default function PreviaSite() {
       if (e.origin !== window.location.origin || e.source !== window.parent) return
       if (e.data?.tipo !== TIPO_DADOS) return
       const conteudo = mesclar({ home: e.data.home })
-      setDados({ menu: conteudo.menu, home: conteudo.home, destaques: e.data.destaques || [] })
+      setDados({ home: conteudo.home, destaques: e.data.destaques || [] })
     }
     window.addEventListener('message', receber)
     window.parent.postMessage({ tipo: TIPO_PRONTA }, window.location.origin)
@@ -30,7 +30,7 @@ export default function PreviaSite() {
 
   return (
     <>
-      <Navbar setPage={() => {}} menu={dados.menu} />
+      <Navbar setPage={() => {}} menu={PADRAO.menu} />
       <HomeVitrine home={dados.home} onInterno={rolarParaTrabalhos} onAbrirAbout={() => {}}>
         <Destaques
           titulo={dados.home.destaquesTitulo}

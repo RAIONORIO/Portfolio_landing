@@ -4,6 +4,7 @@ import { PADRAO, paragrafos } from '../conteudo/padrao'
 import { LISTA_REDES, REDES } from '../conteudo/redes'
 import CampoFoto from './CampoFoto'
 import EditorPagina from './EditorPagina'
+import { DICA_INGLES } from './ingles'
 import ListaEditavel from './ListaEditavel'
 import { AreaTexto, Campo, Secao, Selecao } from './ui'
 import { useFotoPendente } from './useFotoPendente'
@@ -13,7 +14,7 @@ const OPCOES_REDES = LISTA_REDES.map((r) => ({ valor: r, rotulo: REDES[r].nome }
 
 function paraForm(d) {
   const a = d.about
-  return { titulo: a.titulo ?? '', texto: a.texto ?? '', sociais: comChaves(a.sociais) }
+  return { titulo: a.titulo ?? '', texto: a.texto ?? '', textoEn: a.textoEn ?? '', sociais: comChaves(a.sociais) }
 }
 
 function Previa({ form, foto }) {
@@ -78,7 +79,7 @@ export default function AboutEditor() {
       if (mudou) {
         resposta = await api('/api/admin/paginas/about', {
           metodo: 'PUT',
-          corpo: { titulo: form.titulo, texto: form.texto, sociais: semChaves(form.sociais) },
+          corpo: { titulo: form.titulo, texto: form.texto, textoEn: form.textoEn, sociais: semChaves(form.sociais) },
         })
       }
       return resposta
@@ -111,6 +112,15 @@ export default function AboutEditor() {
               value={form.texto}
               onChange={pagina.alterar('texto')}
               erro={pagina.campos.texto}
+            />
+            <AreaTexto
+              rotulo="Parágrafos (inglês)"
+              rows={9}
+              maxLength={10000}
+              value={form.textoEn}
+              onChange={pagina.alterar('textoEn')}
+              erro={pagina.campos.textoEn}
+              dica={DICA_INGLES}
             />
           </Secao>
 

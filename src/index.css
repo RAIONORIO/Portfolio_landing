@@ -136,14 +136,6 @@ body {
   transition: 0.6s;
 }
 
-/* conteúdo interno */
-.portfolio-card-inner {
-  background: #0a0a0a;
-  border-radius: 15px;
-  padding: 24px;
-  height: 100%;
-}
-
 /* hover */
 .portfolio-card:hover {
   transform: translateY(-6px);
@@ -151,12 +143,6 @@ body {
 
 .portfolio-card:hover::after {
   opacity: 0;
-}
-
-/* texto hover */
-.portfolio-card:hover .title {
-  color: #f7ba2b;
-  transition: 0.4s;
 }
 /* ===== IMAGE GLITCH ===== */
 .glitch-img {

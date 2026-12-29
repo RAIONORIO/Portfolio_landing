@@ -1,11 +1,14 @@
+import { useTextos } from '../conteudo/idioma'
 import { capaYoutube } from '../conteudo/youtube'
 
 export default function VideoYoutube({ id, titulo, tocando, onTocar, capa }) {
+  const textos = useTextos()
+
   if (tocando) {
     return (
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-        title={`Vídeo de ${titulo}`}
+        title={textos.videoDe(titulo)}
         className="h-full w-full"
         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
@@ -17,7 +20,7 @@ export default function VideoYoutube({ id, titulo, tocando, onTocar, capa }) {
     <button
       type="button"
       onClick={onTocar}
-      aria-label={`Reproduzir vídeo de ${titulo}`}
+      aria-label={textos.reproduzirVideoDe(titulo)}
       className="group/video relative block h-full w-full"
     >
       <img src={capa || capaYoutube(id)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover/video:scale-105" />

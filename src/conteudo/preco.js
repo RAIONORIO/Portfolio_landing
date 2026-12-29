@@ -4,13 +4,14 @@ export const MOEDAS = [
   { valor: 'EUR', rotulo: '€ (EUR)', locale: 'pt-BR' },
 ]
 
-export function formatarPreco(preco, moeda) {
+export function formatarPreco(preco, moeda, idioma = 'pt') {
   if (preco === null || preco === undefined || preco === '') return null
   const valor = Number(preco)
   if (!Number.isFinite(valor) || valor < 0) return null
-  if (valor === 0) return 'Grátis'
+  if (valor === 0) return idioma === 'en' ? 'Free' : 'Grátis'
   const info = MOEDAS.find((m) => m.valor === moeda) || MOEDAS[0]
-  return new Intl.NumberFormat(info.locale, { style: 'currency', currency: info.valor }).format(valor)
+  const locale = idioma === 'en' ? 'en-US' : info.locale
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: info.valor }).format(valor)
 }
 
 export function precoParaTexto(preco) {

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import raiPadrao from '../assets/rai.png'
 import { api, buscarPublico, urlArquivo } from '../api/client'
 import { PADRAO } from '../conteudo/padrao'
 import { capaYoutube, extrairIdYoutube } from '../conteudo/youtube'
 import { formatarPreco } from '../conteudo/preco'
 import CampoFoto from './CampoFoto'
 import EditorPagina from './EditorPagina'
+import { DICA_INGLES } from './ingles'
 import PreviaHome from './PreviaHome'
 import { AreaTexto, Aviso, Botao, Campo, Secao, Selo } from './ui'
 import { useFotoPendente } from './useFotoPendente'
@@ -25,6 +25,12 @@ const CAMPOS = [
   'textoDireito',
   'destaquesTitulo',
   'destaquesSubtitulo',
+  'chamadaEn',
+  'fraseEn',
+  'subtituloEn',
+  'textoEsquerdoEn',
+  'textoDireitoEn',
+  'destaquesSubtituloEn',
 ]
 
 function paraForm(d) {
@@ -96,7 +102,7 @@ export default function HomeEditor({ onIrProdutos }) {
   }, [])
 
   const fotoSalva = urlArquivo(pagina.dados?.home?.fotoUrl)
-  const exibida = foto.foto?.previa || fotoSalva || raiPadrao
+  const exibida = foto.foto?.previa || fotoSalva
 
   function salvar() {
     pagina.salvar(async (form, { dados, mudou }) => {
@@ -151,6 +157,14 @@ export default function HomeEditor({ onIrProdutos }) {
               erro={c.chamada}
               dica="Opcional. Aparece em azul, em letras pequenas."
             />
+            <Campo
+              rotulo="Linha acima da frase (inglês)"
+              maxLength={80}
+              value={form.chamadaEn}
+              onChange={pagina.alterar('chamadaEn')}
+              erro={pagina.campos.chamadaEn}
+              dica={DICA_INGLES}
+            />
             <AreaTexto
               rotulo="Frase principal"
               rows={2}
@@ -161,6 +175,15 @@ export default function HomeEditor({ onIrProdutos }) {
               erro={c.frase}
             />
             <AreaTexto
+              rotulo="Frase principal (inglês)"
+              rows={2}
+              maxLength={160}
+              value={form.fraseEn}
+              onChange={pagina.alterar('fraseEn')}
+              erro={pagina.campos.fraseEn}
+              dica={DICA_INGLES}
+            />
+            <AreaTexto
               rotulo="Subtítulo"
               rows={2}
               maxLength={300}
@@ -169,12 +192,20 @@ export default function HomeEditor({ onIrProdutos }) {
               erro={c.subtitulo}
               dica="Opcional."
             />
+            <AreaTexto
+              rotulo="Subtítulo (inglês)"
+              rows={2}
+              maxLength={300}
+              value={form.subtituloEn}
+              onChange={pagina.alterar('subtituloEn')}
+              erro={pagina.campos.subtituloEn}
+              dica={DICA_INGLES}
+            />
           </Secao>
 
           <Secao titulo="Imagem principal" descricao="Fica ao lado da frase no computador e abaixo dos botões no celular.">
             <CampoFoto
               exibida={exibida}
-              padrao={!fotoSalva && !foto.foto}
               pendente={foto.foto}
               onEscolher={foto.escolher}
               onLimpar={foto.limpar}
@@ -195,6 +226,15 @@ export default function HomeEditor({ onIrProdutos }) {
                   onChange={pagina.alterar('textoEsquerdo')}
                   erro={c.textoEsquerdo}
                 />
+                <AreaTexto
+                  rotulo="Texto (inglês)"
+                  rows={4}
+                  maxLength={5000}
+                  value={form.textoEsquerdoEn}
+                  onChange={pagina.alterar('textoEsquerdoEn')}
+                  erro={pagina.campos.textoEsquerdoEn}
+                  dica={DICA_INGLES}
+                />
               </div>
               <div className="space-y-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">{PADRAO.home.tituloDireito}</p>
@@ -205,6 +245,15 @@ export default function HomeEditor({ onIrProdutos }) {
                   value={form.textoDireito}
                   onChange={pagina.alterar('textoDireito')}
                   erro={c.textoDireito}
+                />
+                <AreaTexto
+                  rotulo="Texto (inglês)"
+                  rows={4}
+                  maxLength={5000}
+                  value={form.textoDireitoEn}
+                  onChange={pagina.alterar('textoDireitoEn')}
+                  erro={pagina.campos.textoDireitoEn}
+                  dica={DICA_INGLES}
                 />
               </div>
             </div>
@@ -218,6 +267,14 @@ export default function HomeEditor({ onIrProdutos }) {
               onChange={pagina.alterar('destaquesSubtitulo')}
               erro={c.destaquesSubtitulo}
               dica="Opcional."
+            />
+            <Campo
+              rotulo="Subtítulo (inglês)"
+              maxLength={300}
+              value={form.destaquesSubtituloEn}
+              onChange={pagina.alterar('destaquesSubtituloEn')}
+              erro={pagina.campos.destaquesSubtituloEn}
+              dica={DICA_INGLES}
             />
             <ListaDestaques destaques={destaques} carregando={carregandoDestaques} onIrProdutos={onIrProdutos} />
           </Secao>

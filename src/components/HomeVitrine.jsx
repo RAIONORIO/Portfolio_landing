@@ -1,4 +1,4 @@
-import raiPadrao from '../assets/rai.png'
+import { useState } from 'react'
 import { urlArquivo } from '../api/client'
 import BotaoLink from './BotaoLink'
 import Revelar from './Revelar'
@@ -7,7 +7,7 @@ function atraso(segundos) {
   return { '--atraso': `${segundos}s` }
 }
 
-function Bloco({ titulo, texto, icone, numero, espera }) {
+function Bloco({ titulo, texto, icone, espera }) {
   return (
     <Revelar atraso={espera} className="h-full">
       <div className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.01] p-5 backdrop-blur-sm transition duration-500 hover:-translate-y-1 hover:border-blue-500/50 lg:p-6">
@@ -17,10 +17,7 @@ function Bloco({ titulo, texto, icone, numero, espera }) {
             <i className={`fa-solid ${icone}`} aria-hidden="true"></i>
           </span>
           <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="text-2xl font-bold leading-tight md:whitespace-nowrap xl:text-3xl">{titulo}</h2>
-              <span className="hidden font-mono text-xs text-blue-400/60 sm:block">{numero}</span>
-            </div>
+            <h2 className="text-2xl font-bold leading-tight md:whitespace-nowrap xl:text-3xl">{titulo}</h2>
             {texto && <p className="mt-2 text-sm leading-relaxed text-gray-400 lg:text-base">{texto}</p>}
           </div>
         </div>
@@ -29,8 +26,31 @@ function Bloco({ titulo, texto, icone, numero, espera }) {
   )
 }
 
+function FotoPrincipal({ foto, onAbrir }) {
+  const [carregada, setCarregada] = useState(false)
+
+  return (
+    <div className={`relative max-w-full ${carregada ? 'entrar-imagem' : 'opacity-0'}`} style={atraso(0.25)}>
+      <div className="pointer-events-none absolute -inset-8 rounded-[2.5rem] bg-blue-500/20 blur-3xl" />
+      <div className="pointer-events-none absolute -inset-3 rounded-[1.6rem] border border-blue-400/20" />
+      <div
+        className="glitch-img relative max-w-full cursor-pointer"
+        style={{ '--glitch-img': `url("${foto}")` }}
+        onClick={onAbrir}
+      >
+        <img
+          src={foto}
+          alt="Raí"
+          onLoad={() => setCarregada(true)}
+          className="h-auto max-h-[min(62svh,67.5vw,27rem)] w-auto max-w-full object-contain shadow-2xl shadow-blue-950/60 ring-1 ring-white/10 lg:max-h-[calc(100svh-10rem)]"
+        />
+      </div>
+    </div>
+  )
+}
+
 export default function HomeVitrine({ home, onInterno, onAbrirAbout, children }) {
-  const foto = urlArquivo(home.fotoUrl) || raiPadrao
+  const foto = urlArquivo(home.fotoUrl)
 
   return (
     <>
@@ -77,22 +97,8 @@ export default function HomeVitrine({ home, onInterno, onAbrirAbout, children })
               </div>
             </div>
 
-            <div className="entrar-imagem flex min-w-0 justify-center lg:justify-end" style={atraso(0.25)}>
-              <div className="relative max-w-full">
-                <div className="pointer-events-none absolute -inset-8 rounded-[2.5rem] bg-blue-500/20 blur-3xl" />
-                <div className="pointer-events-none absolute -inset-3 rounded-[1.6rem] border border-blue-400/20" />
-                <div
-                  className="glitch-img relative max-w-full cursor-pointer"
-                  style={{ '--glitch-img': `url("${foto}")` }}
-                  onClick={onAbrirAbout}
-                >
-                  <img
-                    src={foto}
-                    alt="Raí"
-                    className="h-auto max-h-[62svh] w-auto max-w-full object-contain shadow-2xl shadow-blue-950/60 ring-1 ring-white/10 lg:max-h-[calc(100svh-10rem)]"
-                  />
-                </div>
-              </div>
+            <div className="flex h-[min(62svh,67.5vw,27rem)] min-w-0 items-center justify-center lg:h-auto lg:justify-end">
+              {foto && <FotoPrincipal key={foto} foto={foto} onAbrir={onAbrirAbout} />}
             </div>
           </div>
 
@@ -103,8 +109,8 @@ export default function HomeVitrine({ home, onInterno, onAbrirAbout, children })
 
       <section className="bg-black pb-20 pt-4 text-white lg:pb-28">
         <div className="largura-site grid gap-4 md:grid-cols-2 lg:gap-6">
-          <Bloco titulo={home.tituloEsquerdo} texto={home.textoEsquerdo} icone="fa-gamepad" numero="01" espera={0} />
-          <Bloco titulo={home.tituloDireito} texto={home.textoDireito} icone="fa-cube" numero="02" espera={0.1} />
+          <Bloco titulo={home.tituloEsquerdo} texto={home.textoEsquerdo} icone="fa-gamepad" espera={0} />
+          <Bloco titulo={home.tituloDireito} texto={home.textoDireito} icone="fa-cube" espera={0.1} />
         </div>
       </section>
     </>

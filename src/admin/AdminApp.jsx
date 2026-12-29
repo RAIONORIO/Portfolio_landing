@@ -6,7 +6,6 @@ import HomeEditor from './HomeEditor'
 import Login from './Login'
 import ProdutoForm from './ProdutoForm'
 import ProdutoLista from './ProdutoLista'
-import ResumeEditor from './ResumeEditor'
 import Sidebar from './Sidebar'
 import { useAuth } from './useAuth'
 
@@ -77,7 +76,6 @@ export default function AdminApp() {
         <div className="lg:pl-64">
           {aba === 'home' && <HomeEditor onIrProdutos={() => navegar(() => irPara('produtos'))} />}
           {aba === 'about' && <AboutEditor />}
-          {aba === 'resume' && <ResumeEditor />}
           {aba === 'produtos' && produtoAberto === undefined && (
             <ProdutoLista onNovo={() => setProdutoAberto(null)} onEditar={(id) => setProdutoAberto(id)} />
           )}

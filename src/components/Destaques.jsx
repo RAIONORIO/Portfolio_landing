@@ -10,12 +10,7 @@ export default function Destaques({ titulo, subtitulo, produtos, onAbrirProduto 
 
       <div className="largura-site">
         <Revelar className="mb-10 lg:mb-14">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-10 bg-blue-500" />
-            <span className="font-mono text-xs uppercase tracking-[0.3em] text-blue-400">
-              {String(produtos.length).padStart(2, '0')}
-            </span>
-          </div>
+          <span className="block h-px w-10 bg-blue-500" />
           <h2 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl xl:text-6xl">{titulo}</h2>
           {subtitulo && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-gray-400">{subtitulo}</p>}
         </Revelar>

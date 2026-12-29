@@ -4,7 +4,6 @@ const GRUPOS = [
     itens: [
       { id: 'home', rotulo: 'Home', icone: 'fa-house' },
       { id: 'about', rotulo: 'About', icone: 'fa-user' },
-      { id: 'resume', rotulo: 'Resume', icone: 'fa-file-lines' },
     ],
   },
   {
