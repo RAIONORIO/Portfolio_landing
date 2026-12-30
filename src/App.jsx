@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import SitePublico from './SitePublico'
 import PreviaSite from './PreviaSite'
-import { IDIOMA } from './conteudo/idioma'
 
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 
@@ -28,12 +27,6 @@ export default function App() {
     window.addEventListener('hashchange', aoMudar)
     return () => window.removeEventListener('hashchange', aoMudar)
   }, [])
-
-  const emPortugues = rota.tipo === 'admin' || rota.tipo === 'previa' || IDIOMA === 'pt'
-
-  useEffect(() => {
-    document.documentElement.lang = emPortugues ? 'pt-BR' : 'en'
-  }, [emPortugues])
 
   if (rota.tipo === 'admin') {
     return (

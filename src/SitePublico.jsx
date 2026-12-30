@@ -5,15 +5,14 @@ import Destaques from './components/Destaques'
 import About from './components/About'
 import Produtos from './components/Produtos'
 import ProdutoPagina from './components/ProdutoPagina'
-import { IDIOMA, IdiomaContexto } from './conteudo/idioma'
-import { PADROES } from './conteudo/padrao'
+import { PADRAO } from './conteudo/padrao'
 import { useConteudo } from './conteudo/useConteudo'
 
-const { menu, portfolio } = PADROES[IDIOMA]
+const { menu, portfolio } = PADRAO
 
 export default function SitePublico({ produtoSlug }) {
   const [page, setPage] = useState('home')
-  const { conteudo, produtos, destaques } = useConteudo(IDIOMA)
+  const { conteudo, produtos, destaques } = useConteudo()
 
   function navegar(destino) {
     setPage(destino)
@@ -40,7 +39,7 @@ export default function SitePublico({ produtoSlug }) {
   }
 
   return (
-    <IdiomaContexto.Provider value={IDIOMA}>
+    <>
       <Navbar setPage={navegar} menu={menu} />
 
       {produtoSlug ? (
@@ -68,6 +67,6 @@ export default function SitePublico({ produtoSlug }) {
           )}
         </>
       )}
-    </IdiomaContexto.Provider>
+    </>
   )
 }

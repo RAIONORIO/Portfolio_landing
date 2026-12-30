@@ -1,11 +1,10 @@
 import { REDES } from './redes'
-import { traduzido } from './traducao'
 
 export const PADRAO = {
   menu: {
     logo: 'RAÍ',
     home: 'Início',
-    about: 'Sobre',
+    about: 'Sobre mim',
     portfolio: 'Produtos',
   },
   home: {
@@ -41,30 +40,6 @@ export const PADRAO = {
   },
 }
 
-const PADRAO_EN = {
-  menu: { ...PADRAO.menu, home: 'Home', about: 'About', portfolio: 'Products' },
-  home: {
-    ...PADRAO.home,
-    frase: 'Games and 3D worlds, from concept to gameplay.',
-    botaoPrincipalTexto: 'View work',
-    botaoContatoTexto: 'Get in touch',
-    destaquesTitulo: 'Featured work',
-    textoEsquerdo: 'I create games from concept to gameplay. Worlds, systems and experiences made to be played.',
-    textoDireito: 'I model 3D props and environments in Blender, ready to come alive inside the game.',
-  },
-  about: {
-    ...PADRAO.about,
-    titulo: 'About me',
-    texto:
-      'Raí Onorio. Game developer, 3D artist and creator.\n\nI create games with Unreal Engine and produce 3D models in Blender.\n\nWith a Full Stack background, I also build what supports the game: backend, database and authentication.',
-  },
-  portfolio: {
-    titulo: 'Products',
-  },
-}
-
-export const PADROES = { pt: PADRAO, en: PADRAO_EN }
-
 function obrigatorio(valor, reserva) {
   return typeof valor === 'string' && valor.trim() ? valor : reserva
 }
@@ -79,34 +54,33 @@ function lista(valor, reserva) {
   return Array.isArray(valor) ? valor : reserva
 }
 
-export function mesclar(dados, idioma = 'pt') {
-  const P = PADROES[idioma]
-  if (!dados || typeof dados !== 'object') return P
+export function mesclar(dados) {
+  if (!dados || typeof dados !== 'object') return PADRAO
   const h = dados.home || {}
   const a = dados.about || {}
 
   return {
     home: {
-      chamada: opcional(traduzido(h, 'chamada', idioma), P.home.chamada),
-      frase: obrigatorio(traduzido(h, 'frase', idioma), P.home.frase),
-      subtitulo: opcional(traduzido(h, 'subtitulo', idioma), P.home.subtitulo),
-      botaoPrincipalTexto: P.home.botaoPrincipalTexto,
-      botaoPrincipalLink: P.home.botaoPrincipalLink,
-      botaoContatoTexto: P.home.botaoContatoTexto,
-      botaoContatoLink: P.home.botaoContatoLink,
-      destaquesTitulo: P.home.destaquesTitulo,
-      destaquesSubtitulo: opcional(traduzido(h, 'destaquesSubtitulo', idioma), P.home.destaquesSubtitulo),
-      tituloEsquerdo: P.home.tituloEsquerdo,
-      textoEsquerdo: opcional(traduzido(h, 'textoEsquerdo', idioma), P.home.textoEsquerdo),
-      tituloDireito: P.home.tituloDireito,
-      textoDireito: opcional(traduzido(h, 'textoDireito', idioma), P.home.textoDireito),
+      chamada: opcional(h.chamada, PADRAO.home.chamada),
+      frase: obrigatorio(h.frase, PADRAO.home.frase),
+      subtitulo: opcional(h.subtitulo, PADRAO.home.subtitulo),
+      botaoPrincipalTexto: PADRAO.home.botaoPrincipalTexto,
+      botaoPrincipalLink: PADRAO.home.botaoPrincipalLink,
+      botaoContatoTexto: PADRAO.home.botaoContatoTexto,
+      botaoContatoLink: PADRAO.home.botaoContatoLink,
+      destaquesTitulo: PADRAO.home.destaquesTitulo,
+      destaquesSubtitulo: opcional(h.destaquesSubtitulo, PADRAO.home.destaquesSubtitulo),
+      tituloEsquerdo: PADRAO.home.tituloEsquerdo,
+      textoEsquerdo: opcional(h.textoEsquerdo, PADRAO.home.textoEsquerdo),
+      tituloDireito: PADRAO.home.tituloDireito,
+      textoDireito: opcional(h.textoDireito, PADRAO.home.textoDireito),
       fotoUrl: h.fotoUrl || null,
     },
     about: {
-      titulo: P.about.titulo,
-      texto: opcional(traduzido(a, 'texto', idioma), P.about.texto),
+      titulo: PADRAO.about.titulo,
+      texto: opcional(a.texto, PADRAO.about.texto),
       fotoUrl: a.fotoUrl || null,
-      sociais: lista(a.sociais, P.about.sociais).filter((s) => s && REDES[s.rede] && s.url),
+      sociais: lista(a.sociais, PADRAO.about.sociais).filter((s) => s && REDES[s.rede] && s.url),
     },
   }
 }

@@ -1,13 +1,11 @@
 import { urlArquivo } from '../api/client'
-import { useIdioma, useTextos } from '../conteudo/idioma'
+import { TEXTOS } from '../conteudo/textos'
 import { formatarPreco } from '../conteudo/preco'
 import { capaYoutube, extrairIdYoutube } from '../conteudo/youtube'
 
 export default function CardProduto({ produto, onAbrir }) {
-  const idioma = useIdioma()
-  const textos = useTextos()
   const capa = urlArquivo(produto.capaUrl) || capaYoutube(extrairIdYoutube(produto.videoUrl))
-  const preco = formatarPreco(produto.preco, produto.moeda, idioma)
+  const preco = formatarPreco(produto.preco, produto.moeda)
   const abrir = () => onAbrir(produto.slug)
 
   return (
@@ -15,7 +13,7 @@ export default function CardProduto({ produto, onAbrir }) {
       <button
         type="button"
         onClick={abrir}
-        aria-label={textos.abrir(produto.titulo)}
+        aria-label={TEXTOS.abrir(produto.titulo)}
         className="relative block aspect-video overflow-hidden bg-[#111]"
       >
         {capa ? (
@@ -50,7 +48,7 @@ export default function CardProduto({ produto, onAbrir }) {
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 py-3 font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:bg-blue-400"
               >
-                {textos.comprar}
+                {TEXTOS.comprar}
                 <i className="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
               </a>
             )}

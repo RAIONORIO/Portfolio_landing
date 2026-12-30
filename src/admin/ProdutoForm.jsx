@@ -4,7 +4,6 @@ import BarraTopo from './BarraTopo'
 import ConfirmDialog from './ConfirmDialog'
 import { useAlteracoesPendentes } from './contexto'
 import ImagensProduto from './ImagensProduto'
-import { DICA_INGLES } from './ingles'
 import { Alternador, AreaTexto, Aviso, Botao, Campo, Esqueleto, Secao, Selecao, Selo } from './ui'
 import { urlEmbed } from '../conteudo/youtube'
 import { formatarPreco, lerPreco, MOEDAS, precoParaTexto } from '../conteudo/preco'
@@ -21,9 +20,6 @@ const VAZIO = {
   textoBotao: 'Comprar',
   destaque: false,
   publicado: false,
-  tituloEn: '',
-  resumoEn: '',
-  descricaoEn: '',
 }
 
 function paraForm(p) {
@@ -39,9 +35,6 @@ function paraForm(p) {
     textoBotao: p.textoBotao ?? 'Comprar',
     destaque: Boolean(p.destaque),
     publicado: Boolean(p.publicado),
-    tituloEn: p.tituloEn ?? '',
-    resumoEn: p.resumoEn ?? '',
-    descricaoEn: p.descricaoEn ?? '',
   }
 }
 
@@ -220,14 +213,6 @@ export default function ProdutoForm({ id, onVoltar, onCriado, onExcluido }) {
                 erro={campos.titulo}
               />
               <Campo
-                rotulo="Título (inglês)"
-                maxLength={200}
-                value={form.tituloEn}
-                onChange={alterar('tituloEn')}
-                erro={campos.tituloEn}
-                dica={DICA_INGLES}
-              />
-              <Campo
                 rotulo="Slug"
                 prefixo="/produtos/"
                 maxLength={200}
@@ -247,15 +232,6 @@ export default function ProdutoForm({ id, onVoltar, onCriado, onExcluido }) {
                 erro={campos.descricao}
               />
               <AreaTexto
-                rotulo="Descrição (inglês)"
-                rows={12}
-                maxLength={20000}
-                value={form.descricaoEn}
-                onChange={alterar('descricaoEn')}
-                erro={campos.descricaoEn}
-                dica={DICA_INGLES}
-              />
-              <AreaTexto
                 rotulo="Resumo curto"
                 rows={2}
                 maxLength={200}
@@ -264,15 +240,6 @@ export default function ProdutoForm({ id, onVoltar, onCriado, onExcluido }) {
                 onChange={alterar('resumo')}
                 erro={campos.resumo}
                 dica="Aparece nos cards. Se ficar vazio, usa o começo da descrição."
-              />
-              <AreaTexto
-                rotulo="Resumo curto (inglês)"
-                rows={2}
-                maxLength={200}
-                value={form.resumoEn}
-                onChange={alterar('resumoEn')}
-                erro={campos.resumoEn}
-                dica={DICA_INGLES}
               />
             </Secao>
 

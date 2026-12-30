@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { buscarPublico } from '../api/client'
-import { mesclar, PADROES } from './padrao'
-import { traduzirProduto } from './traducao'
+import { mesclar, PADRAO } from './padrao'
 
 const TEMPO_LIMITE = 5000
 
-export function useConteudo(idioma) {
+export function useConteudo() {
   const [conteudo, setConteudo] = useState(null)
   const [produtos, setProdutos] = useState(null)
   const [destaques, setDestaques] = useState([])
@@ -15,8 +14,6 @@ export function useConteudo(idioma) {
     const controle = new AbortController()
     const limite = setTimeout(() => controle.abort(), TEMPO_LIMITE)
 
-    const traduzir = (lista) => lista.map((p) => traduzirProduto(p, idioma))
-
     const carregar = (caminho, aplicar, reserva) =>
       buscarPublico(caminho, controle.signal)
         .then(aplicar)
@@ -24,9 +21,9 @@ export function useConteudo(idioma) {
         .then((valor) => ativo && valor)
 
     const pedidos = [
-      carregar('/api/site', (dados) => mesclar(dados, idioma), PADROES[idioma]).then((valor) => valor && setConteudo(valor)),
-      carregar('/api/produtos', traduzir, []).then((valor) => valor && setProdutos(valor)),
-      carregar('/api/destaques', traduzir, []).then((valor) => valor && setDestaques(valor)),
+      carregar('/api/site', mesclar, PADRAO).then((valor) => valor && setConteudo(valor)),
+      carregar('/api/produtos', (lista) => lista, []).then((valor) => valor && setProdutos(valor)),
+      carregar('/api/destaques', (lista) => lista, []).then((valor) => valor && setDestaques(valor)),
     ]
 
     Promise.allSettled(pedidos).finally(() => clearTimeout(limite))
@@ -36,7 +33,7 @@ export function useConteudo(idioma) {
       clearTimeout(limite)
       controle.abort()
     }
-  }, [idioma])
+  }, [])
 
   return { conteudo, produtos, destaques }
 }

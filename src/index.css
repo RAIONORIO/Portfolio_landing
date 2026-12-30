@@ -21,8 +21,7 @@ body {
 }
 
 /* camada glitch */
-.glitch-btn::after {
-  content: attr(data-text);
+.glitch-btn .camada-glitch {
   position: absolute;
   inset: 0;
 
@@ -43,7 +42,7 @@ body {
 }
 
 /* hover glitch */
-.glitch-btn:hover::after {
+.glitch-btn:hover .camada-glitch {
   animation: glitch 1.3s steps(2, end);
   text-shadow:
     -2px -2px 0px #1df2f0,
@@ -67,8 +66,7 @@ body {
 }
 
 /* camada glitch */
-.logo-glitch::after {
-  content: attr(data-text);
+.logo-glitch .camada-glitch {
   position: absolute;
   inset: 0;
 
@@ -89,7 +87,7 @@ body {
 }
 
 /* hover glitch */
-.logo-glitch:hover::after {
+.logo-glitch:hover .camada-glitch {
   animation: glitch 1.3s steps(2, end);
   text-shadow:
     -2px -2px 0px #1df2f0,

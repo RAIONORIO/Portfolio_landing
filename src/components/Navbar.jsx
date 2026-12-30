@@ -19,8 +19,9 @@ export default function Navbar({ setPage, menu }) {
 
       <div className="largura-site flex h-16 justify-between items-center">
 
-        <h1 className="logo-glitch" data-text={menu.logo}>
-          {menu.logo}
+        <h1 className="logo-glitch">
+          <span>{menu.logo}</span>
+          <span className="camada-glitch" aria-hidden="true">{menu.logo}</span>
         </h1>
 
         <nav className="hidden md:flex gap-8 text-sm font-medium">
@@ -29,9 +30,9 @@ export default function Navbar({ setPage, menu }) {
               key={item.page}
               onClick={() => setPage(item.page)}
               className="glitch-btn"
-              data-text={item.rotulo}
             >
-              {item.rotulo}
+              <span>{item.rotulo}</span>
+              <span className="camada-glitch" aria-hidden="true">{item.rotulo}</span>
             </button>
           ))}
         </nav>

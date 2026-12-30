@@ -1,10 +1,8 @@
-import { useTextos } from '../conteudo/idioma'
+import { TEXTOS } from '../conteudo/textos'
 import CardProduto from './CardProduto'
 import Revelar from './Revelar'
 
 export default function Produtos({ titulo, produtos, onAbrirProduto }) {
-  const textos = useTextos()
-
   return (
     <section className="min-h-svh bg-black pb-24 pt-28 text-white lg:pt-32">
       <div className="largura-site">
@@ -16,7 +14,7 @@ export default function Produtos({ titulo, produtos, onAbrirProduto }) {
         {produtos?.length === 0 && (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-white/10 px-6 py-20 text-center">
             <i className="fa-solid fa-box-open text-3xl text-gray-700" aria-hidden="true"></i>
-            <p className="text-gray-500">{textos.semProdutos}</p>
+            <p className="text-gray-500">{TEXTOS.semProdutos}</p>
           </div>
         )}
         {produtos?.length > 0 && (
