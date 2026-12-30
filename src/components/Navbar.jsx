@@ -1,7 +1,13 @@
 import { useState } from "react"
 
-export default function Navbar({ setPage }) {
+export default function Navbar({ setPage, menu }) {
   const [open, setOpen] = useState(false)
+
+  const itens = [
+    { page: 'home', rotulo: menu.home },
+    { page: 'about', rotulo: menu.about },
+    { page: 'portfolio', rotulo: menu.portfolio },
+  ]
 
   const handleClick = (page) => {
     setPage(page)
@@ -10,36 +16,27 @@ export default function Navbar({ setPage }) {
 
   return (
     <header className="fixed top-0 left-0 w-full bg-white text-black z-50 shadow-sm">
-      
-      <div className="max-w-7xl mx-auto flex justify-between items-center px-6 py-4">
 
-        {/* LOGO */}
-        <h1 className="logo-glitch" data-text="RAÍ">
-          RAÍ
+      <div className="largura-site flex h-16 justify-between items-center">
+
+        <h1 className="logo-glitch">
+          <span>{menu.logo}</span>
+          <span className="camada-glitch" aria-hidden="true">{menu.logo}</span>
         </h1>
 
-        {/* MENU DESKTOP */}
         <nav className="hidden md:flex gap-8 text-sm font-medium">
-
-          <button onClick={() => setPage('home')} className="glitch-btn" data-text="Home">
-            Home
-          </button>
-
-          <button onClick={() => setPage('about')} className="glitch-btn" data-text="About">
-            About
-          </button>
-
-          <button onClick={() => setPage('resume')} className="glitch-btn" data-text="Resume">
-            Resume
-          </button>
-
-          <button onClick={() => setPage('portfolio')} className="glitch-btn" data-text="Portfolio">
-            Portfolio
-          </button>
-
+          {itens.map((item) => (
+            <button
+              key={item.page}
+              onClick={() => setPage(item.page)}
+              className="glitch-btn"
+            >
+              <span>{item.rotulo}</span>
+              <span className="camada-glitch" aria-hidden="true">{item.rotulo}</span>
+            </button>
+          ))}
         </nav>
 
-        {/* BOTÃO MOBILE (3 pontinhos) */}
         <button
           className="md:hidden text-2xl"
           onClick={() => setOpen(!open)}
@@ -49,26 +46,17 @@ export default function Navbar({ setPage }) {
 
       </div>
 
-      {/* MENU MOBILE */}
       {open && (
-        <div className="md:hidden bg-white text-black px-6 pb-6 flex flex-col gap-4 shadow-md">
-
-          <button onClick={() => handleClick('home')} className="glitch-btn text-left">
-            Home
-          </button>
-
-          <button onClick={() => handleClick('about')} className="glitch-btn text-left">
-            About
-          </button>
-
-          <button onClick={() => handleClick('resume')} className="glitch-btn text-left">
-            Resume
-          </button>
-
-          <button onClick={() => handleClick('portfolio')} className="glitch-btn text-left">
-            Portfolio
-          </button>
-
+        <div className="md:hidden bg-white text-black px-[5%] pb-6 flex flex-col gap-4 shadow-md">
+          {itens.map((item) => (
+            <button
+              key={item.page}
+              onClick={() => handleClick(item.page)}
+              className="glitch-btn text-left"
+            >
+              {item.rotulo}
+            </button>
+          ))}
         </div>
       )}
 
